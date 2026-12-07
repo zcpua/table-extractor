@@ -106,6 +106,8 @@ h1 {
 #download-all:disabled { opacity: .38; cursor: default; }
 #download-all:not(:disabled):hover { background: var(--accent); }
 
+.toggles { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+
 .switch {
   display: flex;
   align-items: center;

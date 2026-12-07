@@ -321,12 +321,140 @@
     };
   }
 
+  function elementChildren(el) {
+    if (!el || !el.children) return [];
+    return Array.prototype.filter.call(el.children, function (child) {
+      return child.nodeType === 1 && !(child.id && String(child.id).indexOf('__tp') === 0);
+    });
+  }
+
+  function insideRealTable(el) {
+    var node = el;
+    while (node && node.nodeType === 1) {
+      if (node.tagName === 'TABLE') return true;
+      var role = (node.getAttribute('role') || '').toLowerCase();
+      if (role === 'table' || role === 'grid') return true;
+      node = parentEl(node);
+    }
+    return false;
+  }
+
+  function mostCommonCount(nums) {
+    var counts = {};
+    var best = 0;
+    var bestN = 0;
+    nums.forEach(function (n) {
+      counts[n] = (counts[n] || 0) + 1;
+      if (counts[n] > bestN) {
+        bestN = counts[n];
+        best = n;
+      }
+    });
+    return { value: Number(best), count: bestN };
+  }
+
+  function isLinkFarm(rows, width) {
+    var linkish = 0;
+    var total = 0;
+    rows.forEach(function (row) {
+      elementChildren(row).slice(0, width).forEach(function (cell) {
+        total += 1;
+        var kids = elementChildren(cell);
+        var link = cell.tagName === 'A' ? cell : (kids.length === 1 && kids[0].tagName === 'A' ? kids[0] : null);
+        if (link && cleanText(cell.textContent) === cleanText(link.textContent)) linkish += 1;
+      });
+    });
+    return total > 0 && linkish / total >= 0.75;
+  }
+
+  function gridFromContainer(el) {
+    if (!el || el.nodeType !== 1 || insideRealTable(el)) return null;
+    var role = (el.getAttribute('role') || '').toLowerCase();
+    if (role === 'menu' || role === 'menubar' || role === 'tablist' || role === 'navigation' || role === 'toolbar' || role === 'presentation' || role === 'none') return null;
+    var tagName = el.tagName;
+    if (tagName === 'NAV' || tagName === 'TABLE' || tagName === 'SCRIPT' || tagName === 'STYLE' || tagName === 'SVG' || tagName === 'SELECT' || tagName === 'FORM') return null;
+    var rows = elementChildren(el);
+    if (rows.length < 3 || rows.length > 40) return null;
+    var rowTag = rows[0].tagName;
+    if (rowTag === 'TABLE' || rowTag === 'SCRIPT' || rowTag === 'STYLE' || rowTag === 'BR' || rowTag === 'OPTION' || rowTag === 'INPUT') return null;
+    if (!rows.every(function (row) { return row.tagName === rowTag; })) return null;
+    var counts = rows.map(function (row) { return elementChildren(row).length; });
+    var mode = mostCommonCount(counts);
+    if (mode.value < 2 || mode.value > 16) return null;
+    if (mode.count < Math.ceil(rows.length * 0.75)) return null;
+    if (isLinkFarm(rows, mode.value)) return null;
+    var matrix = [];
+    var longCells = 0;
+    var nonempty = 0;
+    rows.forEach(function (row, index) {
+      if (Math.abs(counts[index] - mode.value) > 1) return;
+      var cells = elementChildren(row).slice(0, mode.value);
+      var line = [];
+      for (var c = 0; c < mode.value; c++) {
+        var text = cells[c] ? cellText(cells[c]) : '';
+        if (text.length > 160) longCells += 1;
+        if (String(text).trim()) nonempty += 1;
+        line.push(text);
+      }
+      matrix.push(line);
+    });
+    if (matrix.length < 3) return null;
+    if (nonempty < matrix.length * mode.value * 0.45) return null;
+    if (longCells > matrix.length) return null;
+    var caption = captionOf(el);
+    if (!caption && el.previousElementSibling && /^H[1-6]$/.test(el.previousElementSibling.tagName)) {
+      caption = textOf(el.previousElementSibling);
+    }
+    return {
+      element: el,
+      kind: 'div',
+      caption: caption,
+      rows: matrix,
+      rowCount: matrix.length,
+      colCount: mode.value,
+      headerRowCount: 1,
+      layout: false,
+      hidden: isHidden(el),
+      inFrame: inFrame(el.ownerDocument),
+      truncated: false
+    };
+  }
+
+  function findDivGrids(doc) {
+    var found = [];
+    var seen = 0;
+    function walk(node) {
+      if (seen > 12000) return;
+      seen += 1;
+      if (!node) return;
+      if (node.nodeType !== 1) {
+        if (node.nodeType === 11 || node.nodeType === 9) {
+          var roots = node.children || [];
+          for (var i = 0; i < roots.length; i++) walk(roots[i]);
+        }
+        return;
+      }
+      if (node.shadowRoot) walk(node.shadowRoot);
+      var grid = gridFromContainer(node);
+      if (grid) found.push(grid);
+      var kids = node.children;
+      for (var c = 0; c < kids.length; c++) walk(kids[c]);
+    }
+    if (doc && doc.documentElement) walk(doc.documentElement);
+    return found.filter(function (item) {
+      return !found.some(function (other) {
+        return other !== item && item.element.contains(other.element);
+      });
+    });
+  }
+
   function collect(doc) {
-    return findElements(doc).map(function (el) {
+    var real = findElements(doc).map(function (el) {
       var model = buildModel(el);
       if (!model) return null;
       return Object.assign({ element: el }, model);
     }).filter(Boolean);
+    return real.concat(findDivGrids(doc));
   }
 
   function csvField(value) {
@@ -435,13 +563,19 @@
     return (clean || ('表格' + (index + 1))).slice(0, 40);
   }
 
+  function rankOf(item) {
+    if (item.layout) return 2;
+    if (item.kind === 'div') return 1;
+    return 0;
+  }
+
   function orderTables(items) {
     return (items || []).map(function (item, index) {
       return Object.assign({}, item, {
         order: Number.isFinite(item.order) ? item.order : index
       });
     }).sort(function (a, b) {
-      return Number(!!a.layout) - Number(!!b.layout) || a.order - b.order;
+      return rankOf(a) - rankOf(b) || a.order - b.order;
     });
   }
 
@@ -457,6 +591,232 @@
     return orderTables(items);
   }
 
+  function uniqueHeaders(rows) {
+    var header = (rows && rows[0]) || [];
+    var seen = {};
+    return header.map(function (value, index) {
+      var name = String(value == null ? '' : value).trim() || ('列' + (index + 1));
+      var base = name;
+      var n = 2;
+      while (seen[name]) name = base + '_' + (n++);
+      seen[name] = true;
+      return name;
+    });
+  }
+
+  function bodyRows(rows) {
+    return (rows || []).slice(1);
+  }
+
+  function jsonText(value) {
+    return JSON.stringify(value == null ? '' : String(value));
+  }
+
+  function toJSON(rows) {
+    var headers = uniqueHeaders(rows);
+    var objects = bodyRows(rows).map(function (row) {
+      var obj = {};
+      headers.forEach(function (key, index) {
+        obj[key] = row[index] == null ? '' : String(row[index]);
+      });
+      return obj;
+    });
+    return JSON.stringify(objects, null, 2);
+  }
+
+  function htmlEscape(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function toHTML(rows) {
+    var headers = uniqueHeaders(rows);
+    var head = '<tr>' + headers.map(function (cell) { return '<th>' + htmlEscape(cell) + '</th>'; }).join('') + '</tr>';
+    var body = bodyRows(rows).map(function (row) {
+      return '<tr>' + headers.map(function (_, index) {
+        return '<td>' + htmlEscape(row[index] == null ? '' : row[index]).replace(/\n/g, '<br>') + '</td>';
+      }).join('') + '</tr>';
+    }).join('\n');
+    return '<table>\n<thead>\n' + head + '\n</thead>\n<tbody>\n' + body + '\n</tbody>\n</table>';
+  }
+
+  function sqlName(caption) {
+    var name = String(caption || 'sheet').trim() || 'sheet';
+    return '"' + name.replace(/"/g, '""') + '"';
+  }
+
+  function sqlLiteral(value) {
+    if (value == null || String(value) === '') return 'NULL';
+    var text = String(value);
+    if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(text)) return text;
+    return "'" + text.replace(/'/g, "''") + "'";
+  }
+
+  function toSQL(rows, caption) {
+    var headers = uniqueHeaders(rows);
+    var table = sqlName(caption);
+    var cols = headers.map(sqlName).join(', ');
+    return bodyRows(rows).map(function (row) {
+      var values = headers.map(function (_, index) { return sqlLiteral(row[index]); });
+      return 'INSERT INTO ' + table + ' (' + cols + ') VALUES (' + values.join(', ') + ');';
+    }).join('\n');
+  }
+
+  function latexEscape(value) {
+    return String(value == null ? '' : value)
+      .replace(/\\/g, '\\textbackslash{}')
+      .replace(/([&%$#_{}])/g, '\\$1')
+      .replace(/~/g, '\\textasciitilde{}')
+      .replace(/\^/g, '\\textasciicircum{}')
+      .replace(/\n/g, ' ');
+  }
+
+  function toLatex(rows) {
+    var width = 0;
+    (rows || []).forEach(function (row) { width = Math.max(width, row.length); });
+    var spec = new Array(width).fill('l').join(' ');
+    var body = (rows || []).map(function (row) {
+      var cells = [];
+      for (var i = 0; i < width; i++) cells.push(latexEscape(row[i]));
+      return cells.join(' & ') + ' \\\\';
+    }).join('\n');
+    return '\\begin{tabular}{' + spec + '}\n\\hline\n' + body + '\n\\hline\n\\end{tabular}';
+  }
+
+  function toPython(rows) {
+    var lines = (rows || []).map(function (row) {
+      return '    [' + row.map(function (value) { return jsonText(value); }).join(', ') + ']';
+    });
+    return 'rows = [\n' + lines.join(',\n') + '\n]';
+  }
+
+  function toPandas(rows) {
+    var headers = uniqueHeaders(rows);
+    var lines = bodyRows(rows).map(function (row) {
+      var fields = headers.map(function (key, index) {
+        return jsonText(key) + ': ' + jsonText(row[index]);
+      });
+      return '    {' + fields.join(', ') + '}';
+    });
+    return 'import pandas as pd\n\ndf = pd.DataFrame([\n' + lines.join(',\n') + '\n])';
+  }
+
+  function yamlScalar(value) {
+    var text = value == null ? '' : String(value);
+    if (text === '' || /[:#\n\r&*!|>'"%@`[\],{}]|^\s|\s$/.test(text) || /^(true|false|null|yes|no|~)$/i.test(text) || /^-?\d/.test(text)) {
+      return jsonText(text);
+    }
+    return text;
+  }
+
+  function toYAML(rows) {
+    var headers = uniqueHeaders(rows);
+    return bodyRows(rows).map(function (row) {
+      var lines = ['-'];
+      headers.forEach(function (key, index) {
+        lines.push('  ' + yamlScalar(key) + ': ' + yamlScalar(row[index]));
+      });
+      return lines.join('\n');
+    }).join('\n');
+  }
+
+  function displayUnits(value) {
+    var text = String(value == null ? '' : value).replace(/\n/g, ' ');
+    var width = 0;
+    for (var i = 0; i < text.length; i++) width += text.charCodeAt(i) > 255 ? 2 : 1;
+    return { text: text, width: width };
+  }
+
+  function padDisplay(value, width) {
+    var shown = displayUnits(value);
+    var gap = Math.max(0, width - shown.width);
+    return shown.text + new Array(gap + 1).join(' ');
+  }
+
+  function toASCII(rows) {
+    var width = 0;
+    (rows || []).forEach(function (row) { width = Math.max(width, row.length); });
+    var cols = new Array(width).fill(3);
+    (rows || []).forEach(function (row) {
+      for (var c = 0; c < width; c++) cols[c] = Math.max(cols[c], displayUnits(row[c]).width);
+    });
+    var rule = '+' + cols.map(function (size) { return new Array(size + 3).join('-'); }).join('+') + '+';
+    var render = function (row) {
+      var cells = [];
+      for (var c = 0; c < width; c++) cells.push(padDisplay(row[c], cols[c]));
+      return '| ' + cells.join(' | ') + ' |';
+    };
+    var lines = [rule];
+    (rows || []).forEach(function (row, index) {
+      lines.push(render(row));
+      if (index === 0) lines.push(rule);
+    });
+    lines.push(rule);
+    return lines.join('\n');
+  }
+
+  function rName(name) {
+    var text = String(name || 'col');
+    if (/^[A-Za-z.][A-Za-z0-9._]*$/.test(text)) return text;
+    return '`' + text.replace(/`/g, '') + '`';
+  }
+
+  function rString(value) {
+    return '"' + String(value == null ? '' : value).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
+  }
+
+  function toR(rows) {
+    var headers = uniqueHeaders(rows);
+    var cols = headers.map(function (header, index) {
+      var values = bodyRows(rows).map(function (row) { return rString(row[index]); });
+      return '  ' + rName(header) + ' = c(' + values.join(', ') + ')';
+    });
+    return 'df <- data.frame(\n' + cols.join(',\n') + ',\n  stringsAsFactors = FALSE\n)';
+  }
+
+  var FORMATS = [
+    { id: 'tsv', label: 'TSV（Excel）', ext: 'tsv', mime: 'text/tab-separated-values;charset=utf-8' },
+    { id: 'csv', label: 'CSV', ext: 'csv', mime: 'text/csv;charset=utf-8' },
+    { id: 'xlsx', label: 'Excel', ext: 'xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+    { id: 'md', label: 'Markdown', ext: 'md', mime: 'text/markdown;charset=utf-8' },
+    { id: 'json', label: 'JSON', ext: 'json', mime: 'application/json;charset=utf-8' },
+    { id: 'html', label: 'HTML', ext: 'html', mime: 'text/html;charset=utf-8' },
+    { id: 'sql', label: 'SQL INSERT', ext: 'sql', mime: 'text/plain;charset=utf-8' },
+    { id: 'latex', label: 'LaTeX', ext: 'tex', mime: 'text/plain;charset=utf-8' },
+    { id: 'python', label: 'Python 列表', ext: 'py', mime: 'text/plain;charset=utf-8' },
+    { id: 'pandas', label: 'pandas', ext: 'py', mime: 'text/plain;charset=utf-8' },
+    { id: 'yaml', label: 'YAML', ext: 'yaml', mime: 'text/yaml;charset=utf-8' },
+    { id: 'ascii', label: 'ASCII 表格', ext: 'txt', mime: 'text/plain;charset=utf-8' },
+    { id: 'r', label: 'R data.frame', ext: 'R', mime: 'text/plain;charset=utf-8' }
+  ];
+
+  function renderFormat(id, rows, meta) {
+    var caption = meta && meta.caption;
+    if (id === 'tsv') return toTSV(rows);
+    if (id === 'csv') return toCSV(rows);
+    if (id === 'md') return toMarkdown(rows);
+    if (id === 'json') return toJSON(rows);
+    if (id === 'html') return toHTML(rows);
+    if (id === 'sql') return toSQL(rows, caption);
+    if (id === 'latex') return toLatex(rows);
+    if (id === 'python') return toPython(rows);
+    if (id === 'pandas') return toPandas(rows);
+    if (id === 'yaml') return toYAML(rows);
+    if (id === 'ascii') return toASCII(rows);
+    if (id === 'r') return toR(rows);
+    return '';
+  }
+
+  function formatById(id) {
+    for (var i = 0; i < FORMATS.length; i++) {
+      if (FORMATS[i].id === id) return FORMATS[i];
+    }
+    return FORMATS[0];
+  }
+
   function previewLine(rows) {
     var row = (rows || []).filter(function (line) {
       return line.some(function (value) { return String(value).trim(); });
@@ -469,7 +829,19 @@
     toCSV: toCSV,
     toTSV: toTSV,
     toMarkdown: toMarkdown,
+    toJSON: toJSON,
+    toHTML: toHTML,
+    toSQL: toSQL,
+    toLatex: toLatex,
+    toPython: toPython,
+    toPandas: toPandas,
+    toYAML: toYAML,
+    toASCII: toASCII,
+    toR: toR,
     toWorkbookArray: toWorkbookArray,
+    renderFormat: renderFormat,
+    formatById: formatById,
+    FORMATS: FORMATS,
     inferCell: inferCell,
     fileBase: fileBase,
     orderTables: orderTables,

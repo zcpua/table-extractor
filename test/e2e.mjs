@@ -24,7 +24,9 @@ const DATA_CAPTIONS = [
   '影子库存',
   '归档数据',
   '临时报价',
-  '供应商'
+  '异步到货',
+  '供应商',
+  '门店库存'
 ];
 const LAYOUT_CAPTIONS = ['顶部导航', '侧栏'];
 
@@ -98,6 +100,7 @@ async function launchBrowser() {
     headless: false,
     userDataDir,
     pipe: true,
+    protocolTimeout: 60000,
     enableExtensions: true,
     downloadBehavior: { policy: 'allow', downloadPath: downloadDir },
     defaultViewport: { width: 1280, height: 900 },
@@ -297,6 +300,184 @@ try {
     return frame && frame.contentDocument && frame.contentDocument.body &&
       frame.contentDocument.body.innerText.includes('青城茶业');
   });
+  try {
+    await context.overridePermissions(`http://127.0.0.1:${port}`, [
+      'clipboard-read',
+      'clipboard-write',
+      'clipboard-sanitized-write'
+    ]);
+  } catch (err) {
+    console.log('page clipboard', String(err).split('\n')[0]);
+  }
+
+  async function hoverIcon(targetPage, selector) {
+    const start = Date.now();
+    while (Date.now() - start < 8000) {
+      await targetPage.keyboard.press('Escape').catch(() => {});
+      await targetPage.hover(selector);
+      const aligned = await targetPage.evaluate((sel) => {
+        const target = document.querySelector(sel);
+        const icon = document.getElementById('__tp-icon');
+        if (!target || !icon || icon.hidden) return false;
+        const table = target.getBoundingClientRect();
+        const mark = icon.getBoundingClientRect();
+        return Math.abs(mark.right - table.right) < 80 && mark.top >= table.top - 24 && mark.top <= table.bottom;
+      }, selector);
+      if (aligned) return;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    const debug = await targetPage.evaluate((sel) => {
+      const target = document.querySelector(sel);
+      const icon = document.getElementById('__tp-icon');
+      if (!target) return 'missing target';
+      const table = target.getBoundingClientRect();
+      const hit = document.elementFromPoint(table.left + table.width / 2, table.top + Math.min(30, Math.max(table.height / 2, 1)));
+      return JSON.stringify({
+        table: { w: Math.round(table.width), h: Math.round(table.height), top: Math.round(table.top) },
+        icon: icon ? { hidden: icon.hidden, top: Math.round(icon.getBoundingClientRect().top) } : null,
+        hit: hit ? (hit.id || hit.tagName) + ':' + (hit.innerText || '').replace(/\s+/g, ' ').slice(0, 60) : null
+      });
+    }, selector);
+    throw new Error('悬停后没有出现图标：' + selector + ' ' + debug);
+  }
+
+  async function readCopied(targetPage) {
+    let text = '';
+    try {
+      text = await targetPage.evaluate(async () => navigator.clipboard.readText());
+    } catch (err) {
+      text = '';
+    }
+    if (!text) text = readClipboard();
+    return text || '';
+  }
+
+  async function copyMenu(targetPage, id) {
+    const before = await targetPage.evaluate(() => {
+      const node = document.getElementById('__tp-toast');
+      return node ? node.dataset.serial || '0' : '0';
+    });
+    const selector = id === 'quick' ? '#__tp-quick' : `#__tp-menu button[data-copy="${id}"]`;
+    await targetPage.evaluate((sel) => {
+      const node = document.querySelector(sel);
+      const menu = document.getElementById('__tp-menu');
+      if (!node || !menu) return;
+      const nodeRect = node.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      if (nodeRect.bottom > menuRect.bottom - 4) menu.scrollTop += nodeRect.bottom - menuRect.bottom + 8;
+      if (nodeRect.top < menuRect.top + 4) menu.scrollTop -= menuRect.top - nodeRect.top + 8;
+    }, selector);
+    await targetPage.click(selector);
+    await targetPage.waitForFunction((prev) => {
+      const node = document.getElementById('__tp-toast');
+      return node && !node.hidden && node.dataset.serial !== prev && node.textContent === '已复制';
+    }, {}, before);
+    return readCopied(targetPage);
+  }
+
+  await hoverIcon(page, '#sales');
+  await page.click('#__tp-icon');
+  await page.waitForSelector('#__tp-menu button[data-copy="tsv"]');
+  await page.waitForFunction(() => document.getElementById('__tp-quick').textContent.includes('TSV'));
+  const menuShot = path.join(shotDir, 'hover_format_menu.png');
+  await page.screenshot({ path: menuShot });
+
+  await page.keyboard.press('Escape');
+  await page.bringToFront();
+  const salesCell = await page.$('#sales tbody td');
+  const cellBox = await salesCell.boundingBox();
+  await page.mouse.click(cellBox.x + cellBox.width / 2, cellBox.y + cellBox.height / 2, { button: 'right' });
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  const contextShot = path.join(shotDir, 'context_menu_excel.png');
+  execFileSync('ffmpeg', [
+    '-y', '-loglevel', 'error',
+    '-f', 'x11grab', '-video_size', '1920x1200',
+    '-i', process.env.DISPLAY || ':1',
+    '-frames:v', '1',
+    contextShot
+  ]);
+  const beforeContextXlsx = knownFiles();
+  await worker.evaluate(async () => {
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tab = tabs[0];
+    if (!tab) throw new Error('没有活动标签页');
+    await chrome.tabs.sendMessage(tab.id, { type: 'tp-context-action', action: 'tp-xlsx' }, { frameId: 0 });
+  });
+  const contextXlsx = await waitForNewFile(beforeContextXlsx, '.xlsx');
+  const contextBook = XLSX.read(fs.readFileSync(contextXlsx), { type: 'buffer' });
+  const contextRows = XLSX.utils.sheet_to_json(contextBook.Sheets[contextBook.SheetNames[0]], { header: 1, raw: false });
+  assert(JSON.stringify(contextRows).includes('龙井茶叶'), '右键下载的 Excel 不含龙井茶叶');
+  await page.keyboard.press('Escape');
+
+  await page.click('#__tp-icon');
+  await page.waitForSelector('#__tp-menu button[data-copy="tsv"]');
+  const tsvCopied = await copyMenu(page, 'tsv');
+  assert(tsvCopied.includes('日期\t品名') && tsvCopied.includes('龙井茶叶'), 'TSV 剪贴板不对：' + tsvCopied.slice(0, 180));
+
+  const beforeMd = knownFiles();
+  await page.click('#__tp-menu button[data-save="md"]');
+  const mdFile = await waitForNewFile(beforeMd, '.md');
+  assert(fs.readFileSync(mdFile, 'utf8').includes('| 龙井茶叶 |'), 'Markdown 下载不对');
+
+  const jsonCopied = await copyMenu(page, 'json');
+  assert(jsonCopied.includes('"品名"') && jsonCopied.includes('龙井茶叶'), 'JSON 剪贴板不对');
+  const sqlCopied = await copyMenu(page, 'sql');
+  assert(sqlCopied.includes('INSERT INTO') && sqlCopied.includes('龙井茶叶'), 'SQL 剪贴板不对');
+  const pythonCopied = await copyMenu(page, 'python');
+  assert(pythonCopied.includes('rows = [') && pythonCopied.includes('龙井茶叶'), 'Python 剪贴板不对');
+  const quickCopied = await copyMenu(page, 'quick');
+  assert(quickCopied.includes('rows = ['), '一键复制应记住上次的 Python，实际：' + quickCopied.slice(0, 80));
+
+  await hoverIcon(page, '#div-grid');
+  await page.click('#__tp-icon');
+  await page.waitForSelector('#__tp-menu button[data-copy="yaml"]');
+  const yamlCopied = await copyMenu(page, 'yaml');
+  assert(yamlCopied.includes('春熙店') && yamlCopied.includes('门店'), 'div 网格 YAML 不对：' + yamlCopied.slice(0, 200));
+
+  await page.keyboard.press('Escape');
+  await page.click('#load-ajax');
+  await page.waitForFunction(() => document.body.innerText.includes('异步到货'), { timeout: 8000 });
+  await page.$eval('#ajax-slot table', (el) => el.scrollIntoView({ block: 'center' }));
+  await hoverIcon(page, '#ajax-slot table');
+  await page.click('#__tp-icon');
+  await page.waitForSelector('#__tp-menu button[data-copy="json"]');
+  const ajaxCopied = await copyMenu(page, 'json');
+  assert(ajaxCopied.includes('B-19') && ajaxCopied.includes('批次'), '异步表格 JSON 不对：' + ajaxCopied.slice(0, 200));
+
+  const siteShots = [];
+  async function checkPublicSite(url, tableSelector, shotName) {
+    const site = await browser.newPage();
+    const origin = new URL(url).origin;
+    try {
+      await context.overridePermissions(origin, ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);
+    } catch (err) {
+      console.log('site clipboard', origin, String(err).split('\n')[0]);
+    }
+    await site.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await site.waitForSelector(tableSelector, { timeout: 20000 });
+    await hoverIcon(site, tableSelector);
+    await site.click('#__tp-icon');
+    await site.waitForSelector('#__tp-menu button[data-copy="tsv"]');
+    const shot = path.join(shotDir, shotName);
+    await site.screenshot({ path: shot });
+    siteShots.push(shot);
+    const text = await copyMenu(site, 'tsv');
+    assert(text.includes('\t') && text.split(/\r?\n/).length >= 3, url + ' 的 TSV 不对：' + text.slice(0, 180));
+    console.log('site', url, text.split(/\r?\n/)[0].slice(0, 100));
+    await site.close();
+  }
+
+  await checkPublicSite(
+    'https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population',
+    'table.wikitable',
+    'wikipedia_en_hover_menu.png'
+  );
+  await checkPublicSite(
+    'https://zh.wikipedia.org/wiki/ISO_3166-1',
+    'table.wikitable',
+    'wikipedia_zh_hover_menu.png'
+  );
+
   await page.click('#add-table');
   await page.waitForFunction(() => document.body.innerText.includes('临时报价'));
 
@@ -342,7 +523,7 @@ try {
   assert(mergedText.includes('5 行 × 3 列'), '合并单元格表尺寸不对：' + mergedText);
   assert(mergedText.includes('大区'), '预览应包含表头');
 
-  const popupShot = path.join(shotDir, 'popup_table_list.png');
+  const popupShot = path.join(shotDir, 'popup_hover_toggles.png');
   await popup.screenshot({ path: popupShot });
 
   await clickCardAction(popup, '员工名册', 'tsv');
@@ -392,7 +573,7 @@ try {
   await popup.click('#download-all');
   const xlsxFile = await waitForNewFile(beforeXlsx, '.xlsx');
   const book = XLSX.read(fs.readFileSync(xlsxFile), { type: 'buffer' });
-  for (const name of ['销售明细', '员工名册', '分区业绩（万元）', '供应商', '影子库存', '临时报价', '实时追加', '数字摘要']) {
+  for (const name of ['销售明细', '员工名册', '分区业绩（万元）', '供应商', '影子库存', '临时报价', '实时追加', '数字摘要', '门店库存', '异步到货']) {
     assert(book.SheetNames.includes(name), '工作簿缺少工作表 ' + name + '，实际：' + book.SheetNames.join('、'));
   }
   const people = book.Sheets['员工名册'];
@@ -407,7 +588,8 @@ try {
   assert(sheetCell(book.Sheets['数字摘要'], '请于周五前发货\n联系人：周倩'), '应保留单元格换行和中文');
   console.log('xlsx', xlsxFile, book.SheetNames.join(' | '));
 
-  await popup.click('#overlay');
+  const hoverChecked = await popup.$eval('#hover-global', (node) => node.checked);
+  assert(hoverChecked, '悬停图标默认应打开');
   const regionCard = await popup.evaluateHandle(() => {
     return [...document.querySelectorAll('.card')].find((node) => node.innerText.includes('分区业绩'));
   });
@@ -418,13 +600,9 @@ try {
     const rect = el.getBoundingClientRect();
     return rect.top > 40 && rect.bottom < window.innerHeight;
   }, { timeout: 8000 });
-  await page.hover('#regions');
-  await page.waitForSelector('#__tp-bar', { timeout: 5000 });
-  const barText = await page.$eval('#__tp-bar', (node) => node.innerText);
-  assert(barText.includes('复制') && barText.includes('CSV') && barText.includes('Excel'), '悬浮按钮文案不对：' + barText);
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  const pageShot = path.join(shotDir, 'page_highlight_overlay.png');
-  await page.screenshot({ path: pageShot });
+  await hoverIcon(page, '#regions');
+  const iconLabel = await page.$eval('#__tp-icon', (node) => node.getAttribute('aria-label'));
+  assert(iconLabel.includes('表格'), '悬停图标没有名称');
 
   const csvView = path.join(shotDir, 'csv-view.html');
   const xlsxView = path.join(shotDir, 'xlsx-view.html');
@@ -443,7 +621,7 @@ try {
   assert(popupErrors.length === 0, '弹窗有错误：' + popupErrors.join('\n'));
 
   fs.mkdirSync(artifactDir, { recursive: true });
-  for (const file of [popupShot, pageShot, csvShot, xlsxShot]) {
+  for (const file of [menuShot, contextShot, popupShot].concat(siteShots)) {
     fs.copyFileSync(file, path.join(artifactDir, path.basename(file)));
   }
   console.log('e2e ok');

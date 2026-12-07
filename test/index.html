@@ -38,13 +38,17 @@
       cursor: pointer;
     }
     .nav td { background: #fffdf9; }
-    #dynamic-slot:empty { display: none; }
+    #dynamic-slot:empty, #ajax-slot:empty { display: none; }
+    .div-grid { display: table; width: 100%; background: #fffdf9; border-collapse: collapse; }
+    .div-grid > div { display: table-row; }
+    .div-grid > div > div { display: table-cell; border: 1px solid #e4dcd0; padding: 8px 10px; }
+    .div-grid > div:first-child > div { background: #f7f1ea; font-weight: 650; }
   </style>
 </head>
 <body>
   <main>
     <h1>青城茶业 · 三月报表</h1>
-    <p class="lead">此页面用于验证「表采」扩展：普通表格、合并单元格、ARIA 网格、中文、数字、嵌套表、影子 DOM、隐藏表和同源 iframe。</p>
+    <p class="lead">此页面用于验证「表采」扩展：普通表格、合并单元格、ARIA 网格、div 网格、中文、数字、嵌套表、影子 DOM、隐藏表、同源 iframe，以及稍后插入的表格。</p>
 
     <section>
       <h2>单行导航，应排到列表末尾</h2>
@@ -195,9 +199,21 @@
     </section>
 
     <section>
+      <h2>没有 table 标签的重复网格</h2>
+      <div id="div-grid" class="div-grid" aria-label="门店库存">
+        <div><div>门店</div><div>城市</div><div>库存</div></div>
+        <div><div>春熙店</div><div>成都</div><div>16</div></div>
+        <div><div>湖滨店</div><div>杭州</div><div>9</div></div>
+        <div><div>宽窄店</div><div>成都</div><div>11</div></div>
+      </div>
+    </section>
+
+    <section>
       <h2>稍后出现的表格</h2>
       <button id="add-table" type="button">插入动态表格</button>
       <div id="dynamic-slot"></div>
+      <p><button id="load-ajax" type="button">加载异步表格</button></p>
+      <div id="ajax-slot"></div>
     </section>
   </main>
   <script>
@@ -231,6 +247,20 @@
     window.addQuote = addQuote;
     document.getElementById('add-table').addEventListener('click', function () {
       addQuote('临时报价', '样品茶', '19.9');
+    });
+    document.getElementById('load-ajax').addEventListener('click', function () {
+      window.setTimeout(function () {
+        if (document.querySelector('#ajax-slot table')) return;
+        const table = document.createElement('table');
+        const cap = document.createElement('caption');
+        cap.textContent = '异步到货';
+        const head = document.createElement('thead');
+        head.innerHTML = '<tr><th>批次</th><th>数量</th></tr>';
+        const body = document.createElement('tbody');
+        body.innerHTML = '<tr><td>B-19</td><td>40</td></tr><tr><td>B-20</td><td>15</td></tr>';
+        table.append(cap, head, body);
+        document.getElementById('ajax-slot').appendChild(table);
+      }, 250);
     });
   </script>
 </body>

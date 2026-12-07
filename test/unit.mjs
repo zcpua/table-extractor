@@ -37,6 +37,7 @@ assert.deepEqual(captions, [
   '订单明细',
   '影子库存',
   '归档数据',
+  '门店库存',
   '顶部导航',
   '侧栏'
 ]);
@@ -102,8 +103,41 @@ assert.equal(archive.rows[1][1], '已封存');
 
 assert.equal(byCaption(ordered, '顶部导航').layout, true);
 assert.equal(byCaption(ordered, '侧栏').layout, true);
-assert.ok(ordered.slice(0, 8).every((table) => !table.layout));
-assert.ok(ordered.slice(8).every((table) => table.layout));
+const stores = byCaption(ordered, '门店库存');
+assert.equal(stores.kind, 'div');
+assert.equal(stores.layout, false);
+assert.deepEqual(stores.rows, [
+  ['门店', '城市', '库存'],
+  ['春熙店', '成都', '16'],
+  ['湖滨店', '杭州', '9'],
+  ['宽窄店', '成都', '11']
+]);
+assert.ok(captions.indexOf('门店库存') > captions.indexOf('归档数据'));
+assert.ok(captions.indexOf('门店库存') < captions.indexOf('顶部导航'));
+assert.ok(ordered.slice(0, 8).every((table) => !table.layout && table.kind !== 'div'));
+assert.ok(ordered.slice(9).every((table) => table.layout));
+
+const peopleJson = JSON.parse(TableExtract.toJSON(people.rows));
+assert.equal(peopleJson[0].姓名, '王芳');
+assert.equal(peopleJson[0].工号, '007');
+assert.equal(peopleJson[1].城市, '杭州');
+const sql = TableExtract.toSQL(people.rows, '员工名册');
+assert.ok(sql.includes('INSERT INTO "员工名册"'));
+assert.ok(sql.includes("'王芳'"));
+assert.ok(sql.includes("'007'"));
+assert.ok(TableExtract.toPython(people.rows).includes('"王芳"'));
+assert.ok(TableExtract.toPandas(people.rows).includes('import pandas as pd'));
+assert.ok(TableExtract.toPandas(people.rows).includes('"成都"'));
+assert.ok(TableExtract.toYAML(people.rows).includes('姓名: 王芳'));
+assert.ok(TableExtract.toLatex(people.rows).includes('\\begin{tabular}'));
+assert.ok(TableExtract.toLatex(people.rows).includes('王芳'));
+assert.ok(TableExtract.toASCII(people.rows).includes('王芳'));
+assert.ok(TableExtract.toASCII(people.rows).includes('|'));
+assert.ok(TableExtract.toR(people.rows).includes('data.frame'));
+assert.ok(TableExtract.toR(people.rows).includes('王芳'));
+assert.ok(TableExtract.toHTML(people.rows).includes('<th>姓名</th>'));
+const linkFarm = load('<div><div><a>首页</a></div><div><a>档案</a></div><div><a>联系</a></div></div>');
+assert.equal(TableExtract.collect(linkFarm.window.document).length, 0);
 
 const iframeDom = load(iframeHtml, 'http://127.0.0.1:8765/iframe.html');
 const suppliers = TableExtract.collect(iframeDom.window.document);

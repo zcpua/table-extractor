@@ -2,7 +2,8 @@
   'use strict';
 
   var TE = globalThis.TableExtract;
-  var OVERLAY_KEY = 'overlayEnabled';
+  var HOVER_KEY = 'hoverEnabled';
+  var HOSTS_KEY = 'hoverDisabledHosts';
   var state = { tab: null, tables: [], allFrames: true, scanning: false };
   var scanToken = 0;
   var toastTimer = 0;
@@ -12,7 +13,8 @@
   var meta = document.getElementById('page-meta');
   var list = document.getElementById('list');
   var downloadAll = document.getElementById('download-all');
-  var overlayInput = document.getElementById('overlay');
+  var hoverGlobal = document.getElementById('hover-global');
+  var hoverSite = document.getElementById('hover-site');
   var dirty = document.getElementById('dirty');
   var toastEl = document.getElementById('toast');
 
@@ -166,7 +168,8 @@
 
       var badges = document.createElement('div');
       badges.className = 'badges';
-      badges.appendChild(badge(table.kind === 'aria' ? 'ARIA' : 'HTML', table.kind === 'aria' ? 'aria' : ''));
+      var kindName = table.kind === 'aria' ? 'ARIA' : (table.kind === 'div' ? '网格' : 'HTML');
+      badges.appendChild(badge(kindName, table.kind === 'html' ? '' : 'aria'));
       if (table.inFrame) badges.appendChild(badge('框架'));
       if (table.hidden) badges.appendChild(badge('隐藏'));
       if (table.truncated) badges.appendChild(badge('已截断', 'warn'));
@@ -220,9 +223,8 @@
     return chrome.scripting.executeScript({ target: target, func: func, args: args || [] });
   }
 
-  async function readOverlay() {
-    var data = await chrome.storage.local.get(OVERLAY_KEY);
-    return !!data[OVERLAY_KEY];
+  async function readSettings() {
+    return chrome.storage.local.get({ hoverEnabled: true, hoverDisabledHosts: {} });
   }
 
   async function scan() {
@@ -242,16 +244,18 @@
         renderEmpty(problem);
         return;
       }
-      var overlay = await readOverlay();
-      overlayInput.checked = overlay;
+      var settings = await readSettings();
+      var host = hostOf(tab.url);
+      hoverGlobal.checked = settings.hoverEnabled !== false;
+      hoverSite.checked = !!(host && settings.hoverDisabledHosts && settings.hoverDisabledHosts[host]);
+      hoverSite.disabled = !host;
       await inject(tab.id);
       if (token !== scanToken) return;
-      var frames = await runInPage(function (enableOverlay) {
+      var frames = await runInPage(function () {
         var api = globalThis.__tablePicker;
         if (!api) return [];
-        api.setOverlay(!!enableOverlay);
         return api.scan();
-      }, [overlay]);
+      });
       if (token !== scanToken) return;
       state.tables = TE.presentFrames((frames || []).map(function (frame) {
         return { frameId: frame.frameId, tables: Array.isArray(frame.result) ? frame.result : [] };
@@ -340,18 +344,20 @@
     }
   });
 
-  overlayInput.addEventListener('change', async function () {
-    var enabled = overlayInput.checked;
-    await chrome.storage.local.set({ overlayEnabled: enabled });
-    if (!state.tab) return;
-    try {
-      await runInPage(function (enable) {
-        if (globalThis.__tablePicker) globalThis.__tablePicker.setOverlay(!!enable);
-      }, [enabled]);
-    } catch (err) {
-      console.error(err);
+  async function saveHover() {
+    var settings = await readSettings();
+    var hosts = Object.assign({}, settings.hoverDisabledHosts || {});
+    var host = state.tab ? hostOf(state.tab.url) : '';
+    if (host) {
+      if (hoverSite.checked) hosts[host] = true;
+      else delete hosts[host];
     }
-  });
+    await chrome.storage.local.set({ hoverEnabled: hoverGlobal.checked, hoverDisabledHosts: hosts });
+    hoverSite.disabled = !host;
+  }
+
+  hoverGlobal.addEventListener('change', function () { saveHover().catch(function (err) { console.error(err); }); });
+  hoverSite.addEventListener('change', function () { saveHover().catch(function (err) { console.error(err); }); });
 
   list.addEventListener('click', function (event) {
     var button = event.target.closest('button[data-action]');

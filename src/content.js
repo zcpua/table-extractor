@@ -11,13 +11,24 @@
   var state = {
     entries: [],
     marked: null,
-    overlay: false,
-    bar: null,
-    overBar: false,
+    hoverEnabled: true,
+    disabledHosts: {},
+    lastFormat: 'tsv',
     activeIndex: -1,
+    contextEl: null,
+    contextReported: null,
+    scanning: false,
+    pointerX: 0,
+    pointerY: 0,
+    icon: null,
+    menu: null,
+    menuOpen: false,
+    overUi: false,
     hideTimer: 0,
     dirtyTimer: 0,
+    rescanTimer: 0,
     toastTimer: 0,
+    toastSerial: 0,
     silenceUntil: 0
   };
 
@@ -25,66 +36,90 @@
     state.silenceUntil = Date.now() + (ms || 80);
   }
 
+  function hostName() {
+    try { return location.hostname || ''; } catch (err) { return ''; }
+  }
+
+  function hoverActive() {
+    if (state.hoverEnabled === false) return false;
+    var host = hostName();
+    return !(host && state.disabledHosts && state.disabledHosts[host]);
+  }
+
   function ensureStyle() {
     if (document.getElementById('__tp-style')) return;
-    silence(200);
+    silence(120);
     var style = document.createElement('style');
     style.id = '__tp-style';
     style.textContent = [
-      '#__tp-bar, #__tp-toast {',
+      '#__tp-icon, #__tp-menu, #__tp-toast {',
       '  font-family: "Segoe UI", "PingFang SC", "Noto Sans SC", "WenQuanYi Micro Hei", "Microsoft YaHei", sans-serif !important;',
-      '  z-index: 2147483647 !important;',
+      '  z-index: 2147483646 !important;',
+      '  box-sizing: border-box !important;',
       '}',
-      '#__tp-bar {',
+      '#__tp-icon {',
       '  position: fixed !important;',
-      '  display: flex !important;',
-      '  gap: 2px !important;',
-      '  padding: 3px !important;',
-      '  background: #1f1a14 !important;',
-      '  color: #fff !important;',
-      '  border-radius: 999px !important;',
-      '  box-shadow: 0 8px 24px rgba(31, 26, 20, .28) !important;',
+      '  width: 28px !important; height: 28px !important;',
+      '  padding: 0 !important; margin: 0 !important;',
+      '  border: 0 !important; border-radius: 8px !important;',
+      '  background: #b4381a !important; color: #fffaf6 !important;',
+      '  box-shadow: 0 6px 16px rgba(31, 26, 20, .28) !important;',
+      '  cursor: pointer !important; display: grid !important; place-items: center !important;',
       '}',
-      '#__tp-bar[hidden], #__tp-toast[hidden] { display: none !important; }',
-      '#__tp-bar button {',
-      '  appearance: none !important;',
-      '  border: 0 !important;',
-      '  background: transparent !important;',
-      '  color: #fff !important;',
-      '  font: 12px/1.2 inherit !important;',
-      '  padding: 5px 9px !important;',
-      '  border-radius: 999px !important;',
-      '  cursor: pointer !important;',
+      '#__tp-icon[hidden], #__tp-menu[hidden], #__tp-toast[hidden] { display: none !important; }',
+      '#__tp-icon svg { display: block !important; width: 16px !important; height: 16px !important; }',
+      '#__tp-menu {',
+      '  position: fixed !important; width: 248px !important; max-height: 360px !important;',
+      '  overflow: auto !important; padding: 6px !important; margin: 0 !important;',
+      '  background: #fffdf9 !important; color: #221c16 !important;',
+      '  border: 1px solid #e4dcd0 !important; border-radius: 12px !important;',
+      '  box-shadow: 0 12px 32px rgba(31, 26, 20, .18) !important;',
       '}',
-      '#__tp-bar button:hover { background: #b4381a !important; }',
+      '#__tp-menu button {',
+      '  font: 13px/1.2 inherit !important; cursor: pointer !important;',
+      '  border: 0 !important; background: transparent !important; color: #221c16 !important;',
+      '}',
+      '#__tp-quick {',
+      '  display: block !important; width: 100% !important; text-align: left !important;',
+      '  background: #b4381a !important; color: #fffaf6 !important;',
+      '  border-radius: 8px !important; padding: 8px 10px !important; margin: 0 0 6px !important;',
+      '}',
+      '#__tp-menu .row {',
+      '  display: flex !important; align-items: center !important; gap: 4px !important;',
+      '  border-top: 1px solid #f0e8de !important;',
+      '}',
+      '#__tp-menu .copy {',
+      '  flex: 1 !important; text-align: left !important; padding: 7px 8px !important; border-radius: 8px !important;',
+      '}',
+      '#__tp-menu .copy:hover, #__tp-menu .save:hover { background: #f8efe8 !important; }',
+      '#__tp-menu .save {',
+      '  flex: none !important; color: #9a3412 !important; padding: 4px 8px !important; border-radius: 999px !important;',
+      '}',
       '#__tp-toast {',
-      '  position: fixed !important;',
-      '  left: 50% !important;',
-      '  bottom: 18px !important;',
-      '  transform: translateX(-50%) !important;',
-      '  background: #1f1a14 !important;',
-      '  color: #fff !important;',
-      '  padding: 8px 14px !important;',
-      '  border-radius: 999px !important;',
-      '  font-size: 13px !important;',
+      '  position: fixed !important; left: 50% !important; bottom: 18px !important;',
+      '  transform: translateX(-50%) !important; z-index: 2147483647 !important;',
+      '  background: #221c16 !important; color: #fffaf6 !important;',
+      '  padding: 8px 14px !important; border-radius: 999px !important; font-size: 13px !important;',
       '}'
     ].join('\n');
     (document.documentElement || document.head).appendChild(style);
   }
 
   function toast(message) {
-    silence(200);
+    silence(160);
+    ensureStyle();
     var el = document.getElementById('__tp-toast');
     if (!el) {
       el = document.createElement('div');
       el.id = '__tp-toast';
       el.setAttribute('role', 'status');
-      (document.documentElement || document.body).appendChild(el);
+      document.documentElement.appendChild(el);
     }
     el.textContent = message;
+    el.dataset.serial = String(++state.toastSerial);
     el.hidden = false;
     clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(function () { el.hidden = true; }, 1600);
+    state.toastTimer = setTimeout(function () { el.hidden = true; }, 1400);
   }
 
   function clearHighlight() {
@@ -96,20 +131,26 @@
     state.marked = null;
   }
 
-  function highlight(localId) {
+  function markElement(el, scroll) {
     clearHighlight();
-    var entry = state.entries[localId];
-    if (!entry || !entry.el || !entry.el.isConnected) return;
-    state.marked = entry.el;
-    entry.el.classList.add('__tp-mark');
-    entry.el.style.setProperty('outline', '3px solid #b4381a', 'important');
-    entry.el.style.setProperty('outline-offset', '3px', 'important');
-    entry.el.style.setProperty('scroll-margin', '72px', 'important');
+    if (!el || !el.isConnected) return;
+    state.marked = el;
+    el.classList.add('__tp-mark');
+    el.style.setProperty('outline', '2px solid #b4381a', 'important');
+    el.style.setProperty('outline-offset', '2px', 'important');
+    if (!scroll) return;
+    el.style.setProperty('scroll-margin', '72px', 'important');
     try {
-      entry.el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' });
+      el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' });
     } catch (err) {
-      entry.el.scrollIntoView();
+      el.scrollIntoView();
     }
+  }
+
+  function highlight(localId) {
+    var entry = state.entries[localId];
+    if (!entry) return;
+    markElement(entry.el, true);
   }
 
   function downloadBlob(filename, blob) {
@@ -119,6 +160,7 @@
     anchor.href = url;
     anchor.download = filename;
     anchor.rel = 'noopener';
+    anchor.dataset.tpDownload = '1';
     document.documentElement.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -132,16 +174,16 @@
         return true;
       }
     } catch (err) {
-      /* fall through to execCommand */
+      /* use the selection fallback */
     }
     try {
-      silence(200);
+      silence(160);
       var area = document.createElement('textarea');
       area.value = text;
       area.setAttribute('readonly', '');
       area.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
       document.documentElement.appendChild(area);
-      area.focus();
+      area.focus({ preventScroll: true });
       area.select();
       var ok = document.execCommand('copy');
       area.remove();
@@ -151,111 +193,230 @@
     }
   }
 
-  function workbookBlob(tables) {
-    var bytes = TE.toWorkbookArray(tables, globalThis.XLSX);
-    return new Blob([bytes], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    });
+  function copyHtml(html) {
+    silence(160);
+    var holder = document.createElement('div');
+    holder.setAttribute('contenteditable', 'true');
+    holder.style.cssText = 'position:fixed;left:-9999px;top:0';
+    holder.innerHTML = html;
+    document.documentElement.appendChild(holder);
+    var range = document.createRange();
+    range.selectNodeContents(holder);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    selection.removeAllRanges();
+    holder.remove();
+    return ok;
   }
 
-  async function runAction(action, index) {
-    var entry = state.entries[index];
-    if (!entry) return;
-    var model = entry.model;
-    var base = TE.fileBase(model, index);
+  function remember(id) {
+    state.lastFormat = id;
     try {
-      if (action === 'tsv' || action === 'md') {
-        var text = action === 'md' ? TE.toMarkdown(model.rows) : TE.toTSV(model.rows);
-        var ok = await copyText(text);
-        toast(ok ? (action === 'md' ? '已复制 Markdown' : '已复制，可粘贴到 Excel') : '复制失败');
+      chrome.storage.local.set({ lastFormat: id });
+    } catch (err) {
+      /* storage may be unavailable on restricted pages */
+    }
+  }
+
+  function activeEntry() {
+    return state.entries[state.activeIndex] || null;
+  }
+
+  async function copyFormat(id) {
+    var entry = activeEntry();
+    if (!entry) return;
+    var format = TE.formatById(id);
+    try {
+      if (format.id === 'xlsx') {
+        var ok = copyHtml(TE.toHTML(entry.model.rows));
+        remember(format.id);
+        toast(ok ? '已复制' : '复制失败');
         return;
       }
-      if (action === 'csv') {
-        downloadBlob(base + '.csv', new Blob([TE.toCSV(model.rows)], { type: 'text/csv;charset=utf-8' }));
-        toast('已开始下载 CSV');
-        return;
-      }
-      if (action === 'xlsx') {
+      var text = TE.renderFormat(format.id, entry.model.rows, { caption: entry.model.caption || TE.fileBase(entry.model, state.activeIndex) });
+      var copied = await copyText(text);
+      remember(format.id);
+      toast(copied ? '已复制' : '复制失败');
+      refreshQuickLabel();
+    } catch (err) {
+      console.error('[表采]', err);
+      toast('复制失败');
+    }
+  }
+
+  function downloadFormat(id) {
+    var entry = activeEntry();
+    if (!entry) return;
+    var format = TE.formatById(id);
+    var base = TE.fileBase(entry.model, state.activeIndex);
+    try {
+      if (format.id === 'xlsx') {
         if (!globalThis.XLSX) {
           toast('Excel 组件未加载');
           return;
         }
-        downloadBlob(base + '.xlsx', workbookBlob([Object.assign({}, model, {
-          caption: model.caption || base
-        })]));
-        toast('已开始下载 Excel');
+        var bytes = TE.toWorkbookArray([Object.assign({}, entry.model, { caption: entry.model.caption || base })], globalThis.XLSX);
+        downloadBlob(base + '.xlsx', new Blob([bytes], { type: format.mime }));
+      } else {
+        var text = TE.renderFormat(format.id, entry.model.rows, { caption: entry.model.caption || base });
+        downloadBlob(base + '.' + format.ext, new Blob([text], { type: format.mime }));
       }
+      remember(format.id);
+      toast('已开始下载');
+      refreshQuickLabel();
     } catch (err) {
       console.error('[表采]', err);
-      toast('操作失败');
+      toast('下载失败');
     }
   }
 
-  function ensureBar() {
-    if (state.bar) return;
-    silence(200);
+  function refreshQuickLabel() {
+    var button = document.getElementById('__tp-quick');
+    if (!button) return;
+    var format = TE.formatById(state.lastFormat || 'tsv');
+    button.textContent = '一键复制 · ' + format.label;
+  }
+
+  function ensureIcon() {
+    if (state.icon) return;
+    silence(80);
     ensureStyle();
-    var bar = document.createElement('div');
-    bar.id = '__tp-bar';
-    bar.hidden = true;
-    [
-      ['tsv', '复制'],
-      ['csv', 'CSV'],
-      ['xlsx', 'Excel']
-    ].forEach(function (pair) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = pair[1];
-      button.addEventListener('click', function (event) {
+    var button = document.createElement('button');
+    button.id = '__tp-icon';
+    button.type = 'button';
+    button.hidden = true;
+    button.setAttribute('aria-label', '提取这个表格');
+    button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6.2h13M6.2 6.2v7.3M10.4 6.2v7.3" stroke="currentColor" stroke-width="1.2"/></svg>';
+    button.addEventListener('mouseenter', function () { state.overUi = true; });
+    button.addEventListener('mouseleave', function () { state.overUi = false; hideSoon(); });
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (state.menuOpen) closeMenu();
+      else openMenu();
+    });
+    document.documentElement.appendChild(button);
+    state.icon = button;
+  }
+
+  function openMenu() {
+    ensureStyle();
+    closeMenu();
+    silence(80);
+    var menu = document.createElement('div');
+    menu.id = '__tp-menu';
+    menu.setAttribute('role', 'menu');
+    var quick = document.createElement('button');
+    quick.id = '__tp-quick';
+    quick.type = 'button';
+    quick.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      copyFormat(state.lastFormat || 'tsv');
+    });
+    menu.appendChild(quick);
+    TE.FORMATS.forEach(function (format) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      var copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'copy';
+      copy.textContent = format.label;
+      copy.setAttribute('data-copy', format.id);
+      copy.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
-        if (state.activeIndex < 0) return;
-        runAction(pair[0], state.activeIndex);
+        copyFormat(format.id);
       });
-      bar.appendChild(button);
+      var save = document.createElement('button');
+      save.type = 'button';
+      save.className = 'save';
+      save.textContent = '下载';
+      save.setAttribute('data-save', format.id);
+      save.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        downloadFormat(format.id);
+      });
+      row.append(copy, save);
+      menu.appendChild(row);
     });
-    bar.addEventListener('mouseenter', function () { state.overBar = true; });
-    bar.addEventListener('mouseleave', function () {
-      state.overBar = false;
-      hideSoon();
-    });
-    document.documentElement.appendChild(bar);
-    state.bar = bar;
+    menu.addEventListener('mouseenter', function () { state.overUi = true; });
+    menu.addEventListener('mouseleave', function () { state.overUi = false; hideSoon(); });
+    document.documentElement.appendChild(menu);
+    state.menu = menu;
+    state.menuOpen = true;
+    refreshQuickLabel();
+    positionUi();
   }
 
-  function positionBar(el) {
-    if (!state.bar) return;
-    var rect = el.getBoundingClientRect();
-    if (!rect.width && !rect.height) {
-      state.bar.hidden = true;
-      return;
+  function closeMenu() {
+    if (state.menu) state.menu.remove();
+    state.menu = null;
+    state.menuOpen = false;
+  }
+
+  function positionUi() {
+    var entry = activeEntry();
+    if (!entry || !entry.el || !entry.el.isConnected || !state.icon) return;
+    var rect = entry.el.getBoundingClientRect();
+    var offscreen = rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth;
+    if ((!rect.width && !rect.height) || (offscreen && !state.menuOpen)) {
+      state.icon.hidden = true;
+      if (!state.menuOpen) return;
     }
-    state.bar.hidden = false;
-    var barRect = state.bar.getBoundingClientRect();
-    var top = rect.top - barRect.height - 6;
-    if (top < 8) top = Math.min(rect.top + 8, Math.max(8, window.innerHeight - barRect.height - 8));
-    var left = rect.right - barRect.width;
-    left = Math.min(Math.max(8, left), Math.max(8, window.innerWidth - barRect.width - 8));
-    state.bar.style.top = top + 'px';
-    state.bar.style.left = left + 'px';
+    state.icon.hidden = false;
+    var top = Math.min(Math.max(8, rect.top + 8), Math.max(8, window.innerHeight - 36));
+    var left = Math.min(Math.max(8, rect.right - 36), Math.max(8, window.innerWidth - 36));
+    state.icon.style.top = top + 'px';
+    state.icon.style.left = left + 'px';
+    if (!state.menu) return;
+    var available = Math.max(180, window.innerHeight - 16);
+    state.menu.style.maxHeight = Math.min(360, available) + 'px';
+    var menuHeight = state.menu.getBoundingClientRect().height || Math.min(360, available);
+    var menuTop = top + 34;
+    if (menuTop + menuHeight > window.innerHeight - 8) menuTop = Math.max(8, window.innerHeight - menuHeight - 8);
+    var menuLeft = Math.min(Math.max(8, left - 210), Math.max(8, window.innerWidth - 256));
+    state.menu.style.top = menuTop + 'px';
+    state.menu.style.left = menuLeft + 'px';
   }
 
   function hideSoon() {
     clearTimeout(state.hideTimer);
     state.hideTimer = setTimeout(function () {
-      if (state.overBar || !state.bar) return;
-      state.bar.hidden = true;
-    }, 220);
+      if (state.overUi || state.menuOpen) return;
+      if (state.icon) state.icon.hidden = true;
+      clearHighlight();
+      state.activeIndex = -1;
+    }, 280);
   }
 
-  function showBar(index) {
-    if (!state.overlay) return;
+  function showIcon(index) {
+    if (!hoverActive()) return;
     var entry = state.entries[index];
-    if (!entry) return;
-    ensureBar();
+    if (!entry || !entry.el || !entry.el.isConnected) return;
+    if (entry.model && entry.model.hidden) return;
+    ensureIcon();
     clearTimeout(state.hideTimer);
+    var changed = state.activeIndex !== index;
     state.activeIndex = index;
-    positionBar(entry.el);
+    if (changed && state.menuOpen) closeMenu();
+    markElement(entry.el, false);
+    positionUi();
+  }
+
+  function hideAll() {
+    closeMenu();
+    if (state.icon) state.icon.hidden = true;
+    clearHighlight();
+    state.activeIndex = -1;
+  }
+
+  function parentNode(node) {
+    return node.parentElement || (node.parentNode && node.parentNode.host) || null;
   }
 
   function tableIndexFromTarget(target) {
@@ -264,6 +425,7 @@
     var bestDepth = -1;
     state.entries.forEach(function (entry, index) {
       if (!entry.el || !entry.el.isConnected) return;
+      if (entry.model && entry.model.hidden) return;
       if (entry.el !== target && !entry.el.contains(target)) return;
       var depth = 0;
       var node = entry.el;
@@ -279,20 +441,47 @@
     return best;
   }
 
-  function parentNode(node) {
-    return node.parentElement || (node.parentNode && node.parentNode.host) || null;
+  function reportInside(inside) {
+    if (state.contextReported === inside) return;
+    state.contextReported = inside;
+    try {
+      chrome.runtime.sendMessage({ type: 'tp-context-target', inside: inside }).catch(function () {});
+    } catch (err) {
+      /* the service worker may be restarting */
+    }
   }
 
-  function setOverlay(on) {
-    state.overlay = !!on;
-    ensureStyle();
-    if (state.overlay) ensureBar();
-    else if (state.bar) state.bar.hidden = true;
+  function rememberContextTarget(target) {
+    if (state.icon && target && (target === state.icon || state.icon.contains(target))) return;
+    if (state.menu && target && (target === state.menu || state.menu.contains(target))) return;
+    var index = tableIndexFromTarget(target);
+    state.contextEl = index >= 0 ? state.entries[index].el : null;
+    reportInside(index >= 0);
+  }
+
+  function contextEntryIndex() {
+    if (!state.contextEl || !state.contextEl.isConnected) return -1;
+    for (var i = 0; i < state.entries.length; i++) {
+      if (state.entries[i].el === state.contextEl) return i;
+    }
+    return -1;
+  }
+
+  function runContextAction(action) {
+    var index = contextEntryIndex();
+    if (index < 0) return;
+    state.activeIndex = index;
+    if (action === 'tp-xlsx') downloadFormat('xlsx');
+  }
+
+  function setHover(on) {
+    state.hoverEnabled = !!on;
+    if (!hoverActive()) hideAll();
   }
 
   function scan() {
     try {
-      clearHighlight();
+      if (!state.menuOpen) clearHighlight();
       var items = TE.collect(document);
       state.entries = items.map(function (item, index) {
         var element = item.element;
@@ -300,7 +489,6 @@
         delete model.element;
         return { el: element, model: model, localId: index };
       });
-      if (state.overlay) ensureBar();
       return state.entries.map(function (entry) {
         return Object.assign({ localId: entry.localId }, entry.model);
       });
@@ -313,11 +501,36 @@
   function nodeMatters(node) {
     if (!node || node.nodeType !== 1) return false;
     if (node.id && String(node.id).indexOf('__tp') === 0) return false;
-    if (node.closest && node.closest('#__tp-bar, #__tp-toast, #__tp-style')) return false;
-    var role = (node.getAttribute('role') || '').toLowerCase();
-    if (node.tagName === 'TABLE' || node.tagName === 'TR' || node.tagName === 'TD' || node.tagName === 'TH') return true;
-    if (role === 'table' || role === 'grid' || role === 'row' || role === 'cell' || role === 'gridcell' || role === 'columnheader') return true;
-    return !!(node.querySelector && node.querySelector('table, tr, [role="table"], [role="grid"], [role="row"]'));
+    if (node.closest && node.closest('#__tp-icon, #__tp-menu, #__tp-toast, #__tp-style')) return false;
+    var tag = node.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META' || tag === 'BR') return false;
+    return true;
+  }
+
+  function scheduleRescan() {
+    clearTimeout(state.rescanTimer);
+    state.rescanTimer = setTimeout(function () {
+      if (state.scanning) return;
+      state.scanning = true;
+      var current = activeEntry();
+      var currentEl = current && current.el;
+      scan();
+      if (currentEl && currentEl.isConnected) {
+        var next = -1;
+        state.entries.forEach(function (entry, index) {
+          if (entry.el === currentEl) next = index;
+        });
+        if (next >= 0) state.activeIndex = next;
+        else closeMenu();
+      }
+      showUnderPointer();
+      try {
+        chrome.runtime.sendMessage({ type: 'tp-dirty' }).catch(function () {});
+      } catch (err) {
+        /* popup is closed */
+      }
+      state.scanning = false;
+    }, 400);
   }
 
   function watch() {
@@ -328,47 +541,112 @@
         var nodes = Array.prototype.slice.call(record.addedNodes).concat(Array.prototype.slice.call(record.removedNodes));
         return nodes.some(nodeMatters);
       });
-      if (!changed) return;
-      clearTimeout(state.dirtyTimer);
-      state.dirtyTimer = setTimeout(function () {
-        try {
-          chrome.runtime.sendMessage({ type: 'tp-dirty' }).catch(function () {});
-        } catch (err) {
-          /* popup may be closed */
-        }
-      }, 400);
+      if (changed) scheduleRescan();
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
   }
 
-  document.addEventListener('mouseover', function (event) {
-    if (!state.overlay) return;
-    if (state.bar && (event.target === state.bar || state.bar.contains(event.target))) {
-      state.overBar = true;
+  function showUnderPointer() {
+    if (!hoverActive()) return;
+    var hit = document.elementFromPoint(state.pointerX, state.pointerY);
+    if (!hit || (state.icon && (hit === state.icon || state.icon.contains(hit)))) return;
+    if (state.menu && (hit === state.menu || state.menu.contains(hit))) return;
+    var index = tableIndexFromTarget(hit);
+    if (index >= 0) showIcon(index);
+  }
+
+  function onPointer(event) {
+    if (typeof event.clientX === 'number') {
+      state.pointerX = event.clientX;
+      state.pointerY = event.clientY;
+    }
+    if (!hoverActive()) return;
+    var target = event.target;
+    if (state.icon && (target === state.icon || state.icon.contains(target))) {
+      state.overUi = true;
       return;
     }
-    var index = tableIndexFromTarget(event.target);
+    if (state.menu && (target === state.menu || state.menu.contains(target))) {
+      state.overUi = true;
+      return;
+    }
+    state.overUi = false;
+    var index = tableIndexFromTarget(target);
     if (index < 0) {
       hideSoon();
       return;
     }
-    showBar(index);
+    showIcon(index);
+  }
+
+  document.addEventListener('mouseover', function (event) {
+    rememberContextTarget(event.target);
+    onPointer(event);
+  }, true);
+  document.addEventListener('contextmenu', function (event) {
+    rememberContextTarget(event.target);
+  }, true);
+  document.addEventListener('mouseout', function (event) {
+    if (event.relatedTarget) return;
+    reportInside(false);
+  }, true);
+  document.addEventListener('click', function (event) {
+    if (!state.menuOpen) return;
+    var target = event.target;
+    if (state.icon && (target === state.icon || state.icon.contains(target))) return;
+    if (state.menu && (target === state.menu || state.menu.contains(target))) return;
+    if (target && target.dataset && target.dataset.tpDownload) return;
+    closeMenu();
+  }, true);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeMenu();
+  });
+  window.addEventListener('scroll', function () {
+    if (state.activeIndex < 0 || !state.icon) return;
+    positionUi();
   }, true);
 
-  window.addEventListener('scroll', function () {
-    if (!state.overlay || state.activeIndex < 0 || !state.bar || state.bar.hidden) return;
-    var entry = state.entries[state.activeIndex];
-    if (entry && entry.el) positionBar(entry.el);
-  }, true);
+  try {
+    chrome.storage.onChanged.addListener(function (changes, area) {
+      if (area !== 'local') return;
+      if (changes.hoverEnabled) state.hoverEnabled = changes.hoverEnabled.newValue !== false;
+      if (changes.hoverDisabledHosts) state.disabledHosts = changes.hoverDisabledHosts.newValue || {};
+      if (changes.lastFormat && changes.lastFormat.newValue) state.lastFormat = changes.lastFormat.newValue;
+      if (!hoverActive()) hideAll();
+      refreshQuickLabel();
+    });
+  } catch (err) {
+    /* ignore */
+  }
+
+  try {
+    chrome.runtime.onMessage.addListener(function (message) {
+      if (message && message.type === 'tp-context-action') runContextAction(message.action);
+    });
+  } catch (err) {
+    /* ignore */
+  }
 
   ensureStyle();
   watch();
+  scan();
+  try {
+    chrome.storage.local.get({ hoverEnabled: true, hoverDisabledHosts: {}, lastFormat: 'tsv' }, function (data) {
+      state.hoverEnabled = !data || data.hoverEnabled !== false;
+      state.disabledHosts = (data && data.hoverDisabledHosts) || {};
+      state.lastFormat = (data && data.lastFormat) || 'tsv';
+      scan();
+    });
+  } catch (err) {
+    scan();
+  }
 
   globalThis.__tablePicker = {
     scan: scan,
     highlight: highlight,
     clearHighlight: clearHighlight,
-    setOverlay: setOverlay,
-    runAction: runAction
+    setOverlay: setHover,
+    setHover: setHover,
+    runAction: function (action) { return copyFormat(action === 'md' ? 'md' : action); }
   };
 })();
