@@ -10,7 +10,7 @@ const zipPath = path.join(dist, 'biaocai.zip');
 if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
 execFileSync(
   'zip',
-  ['-r', zipPath, 'manifest.json', 'popup', 'src', 'lib', 'icons', '-x', '*.map', '-x', '*/.DS_Store'],
+  ['-r', zipPath, 'manifest.json', 'popup', 'src', 'lib', 'icons', 'fonts', '-x', '*.map', '-x', '*/.DS_Store'],
   { cwd: root, stdio: 'inherit' }
 );
 const listing = execFileSync('unzip', ['-l', zipPath], { encoding: 'utf8' });
@@ -23,6 +23,8 @@ const required = [
   'icons/icon128.png',
   'popup/popup.html',
   'src/content.js',
+  'fonts/lxgw-wenkai-regular.woff2',
+  'fonts/atkinson-hyperlegible-regular.woff2',
   'lib/xlsx.mini.min.js'
 ];
 for (const name of required) {

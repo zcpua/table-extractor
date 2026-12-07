@@ -319,7 +319,8 @@ try {
       await targetPage.hover(selector);
       const aligned = await targetPage.evaluate((sel) => {
         const target = document.querySelector(sel);
-        const icon = document.getElementById('__tp-icon');
+        const root = document.getElementById('__tp-root')?.shadowRoot;
+        const icon = root && root.getElementById('__tp-icon');
         if (!target || !icon || icon.hidden) return false;
         const table = target.getBoundingClientRect();
         const mark = icon.getBoundingClientRect();
@@ -330,17 +331,37 @@ try {
     }
     const debug = await targetPage.evaluate((sel) => {
       const target = document.querySelector(sel);
-      const icon = document.getElementById('__tp-icon');
+      const root = document.getElementById('__tp-root')?.shadowRoot;
+      const icon = root && root.getElementById('__tp-icon');
       if (!target) return 'missing target';
       const table = target.getBoundingClientRect();
       const hit = document.elementFromPoint(table.left + table.width / 2, table.top + Math.min(30, Math.max(table.height / 2, 1)));
       return JSON.stringify({
         table: { w: Math.round(table.width), h: Math.round(table.height), top: Math.round(table.top) },
         icon: icon ? { hidden: icon.hidden, top: Math.round(icon.getBoundingClientRect().top) } : null,
+        host: !!document.getElementById('__tp-root'),
         hit: hit ? (hit.id || hit.tagName) + ':' + (hit.innerText || '').replace(/\s+/g, ' ').slice(0, 60) : null
       });
     }, selector);
     throw new Error('悬停后没有出现图标：' + selector + ' ' + debug);
+  }
+
+  async function clickUi(targetPage, selector) {
+    const ok = await targetPage.evaluate((sel) => {
+      const root = document.getElementById('__tp-root')?.shadowRoot;
+      const node = root && root.querySelector(sel);
+      if (!node) return false;
+      node.click();
+      return true;
+    }, selector);
+    assert(ok, '找不到界面元素 ' + selector);
+  }
+
+  async function waitUi(targetPage, selector) {
+    await targetPage.waitForFunction((sel) => {
+      const root = document.getElementById('__tp-root')?.shadowRoot;
+      return !!(root && root.querySelector(sel));
+    }, {}, selector);
   }
 
   async function readCopied(targetPage) {
@@ -356,32 +377,42 @@ try {
 
   async function copyMenu(targetPage, id) {
     const before = await targetPage.evaluate(() => {
-      const node = document.getElementById('__tp-toast');
+      const root = document.getElementById('__tp-root')?.shadowRoot;
+      const node = root && root.getElementById('__tp-toast');
       return node ? node.dataset.serial || '0' : '0';
     });
     const selector = id === 'quick' ? '#__tp-quick' : `#__tp-menu button[data-copy="${id}"]`;
     await targetPage.evaluate((sel) => {
-      const node = document.querySelector(sel);
-      const menu = document.getElementById('__tp-menu');
+      const root = document.getElementById('__tp-root')?.shadowRoot;
+      const node = root && root.querySelector(sel);
+      const menu = root && root.getElementById('__tp-menu');
       if (!node || !menu) return;
       const nodeRect = node.getBoundingClientRect();
       const menuRect = menu.getBoundingClientRect();
       if (nodeRect.bottom > menuRect.bottom - 4) menu.scrollTop += nodeRect.bottom - menuRect.bottom + 8;
       if (nodeRect.top < menuRect.top + 4) menu.scrollTop -= menuRect.top - nodeRect.top + 8;
     }, selector);
-    await targetPage.click(selector);
+    await clickUi(targetPage, selector);
     await targetPage.waitForFunction((prev) => {
-      const node = document.getElementById('__tp-toast');
+      const root = document.getElementById('__tp-root')?.shadowRoot;
+      const node = root && root.getElementById('__tp-toast');
       return node && !node.hidden && node.dataset.serial !== prev && node.textContent === '已复制';
     }, {}, before);
     return readCopied(targetPage);
   }
 
   await hoverIcon(page, '#sales');
-  await page.click('#__tp-icon');
-  await page.waitForSelector('#__tp-menu button[data-copy="tsv"]');
-  await page.waitForFunction(() => document.getElementById('__tp-quick').textContent.includes('TSV'));
-  const order = await page.$$eval('#__tp-menu .name', (nodes) => nodes.map((node) => node.textContent));
+  await clickUi(page, '#__tp-icon');
+  await waitUi(page, '#__tp-menu button[data-copy="tsv"]');
+  await page.waitForFunction(() => {
+    const root = document.getElementById('__tp-root')?.shadowRoot;
+    const quick = root && root.getElementById('__tp-quick');
+    return quick && quick.textContent.includes('TSV');
+  });
+  const order = await page.evaluate(() => {
+    const root = document.getElementById('__tp-root').shadowRoot;
+    return [...root.querySelectorAll('#__tp-menu .name')].map((node) => node.textContent);
+  });
   assert(order[0] === 'Excel' && order[1] === 'Markdown' && order[2] === 'TSV（Excel）', '菜单顺序应为 Excel、Markdown、TSV，实际：' + order.slice(0, 4).join('、'));
   const menuShot = path.join(shotDir, 'hover_menu_icons.png');
   await page.screenshot({ path: menuShot });
@@ -413,13 +444,13 @@ try {
   assert(JSON.stringify(contextRows).includes('龙井茶叶'), '右键下载的 Excel 不含龙井茶叶');
   await page.keyboard.press('Escape');
 
-  await page.click('#__tp-icon');
-  await page.waitForSelector('#__tp-menu button[data-copy="tsv"]');
+  await clickUi(page, '#__tp-icon');
+  await waitUi(page, '#__tp-menu button[data-copy="tsv"]');
   const tsvCopied = await copyMenu(page, 'tsv');
   assert(tsvCopied.includes('日期\t品名') && tsvCopied.includes('龙井茶叶'), 'TSV 剪贴板不对：' + tsvCopied.slice(0, 180));
 
   const beforeMd = knownFiles();
-  await page.click('#__tp-menu button[data-save="md"]');
+  await clickUi(page, '#__tp-menu button[data-save="md"]');
   const mdFile = await waitForNewFile(beforeMd, '.md');
   assert(fs.readFileSync(mdFile, 'utf8').includes('| 龙井茶叶 |'), 'Markdown 下载不对');
 
@@ -433,8 +464,8 @@ try {
   assert(quickCopied.includes('rows = ['), '一键复制应记住上次的 Python，实际：' + quickCopied.slice(0, 80));
 
   await hoverIcon(page, '#div-grid');
-  await page.click('#__tp-icon');
-  await page.waitForSelector('#__tp-menu button[data-copy="yaml"]');
+  await clickUi(page, '#__tp-icon');
+  await waitUi(page, '#__tp-menu button[data-copy="yaml"]');
   const yamlCopied = await copyMenu(page, 'yaml');
   assert(yamlCopied.includes('春熙店') && yamlCopied.includes('门店'), 'div 网格 YAML 不对：' + yamlCopied.slice(0, 200));
 
@@ -443,8 +474,8 @@ try {
   await page.waitForFunction(() => document.body.innerText.includes('异步到货'), { timeout: 8000 });
   await page.$eval('#ajax-slot table', (el) => el.scrollIntoView({ block: 'center' }));
   await hoverIcon(page, '#ajax-slot table');
-  await page.click('#__tp-icon');
-  await page.waitForSelector('#__tp-menu button[data-copy="json"]');
+  await clickUi(page, '#__tp-icon');
+  await waitUi(page, '#__tp-menu button[data-copy="json"]');
   const ajaxCopied = await copyMenu(page, 'json');
   assert(ajaxCopied.includes('B-19') && ajaxCopied.includes('批次'), '异步表格 JSON 不对：' + ajaxCopied.slice(0, 200));
 
@@ -460,8 +491,8 @@ try {
     await site.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await site.waitForSelector(tableSelector, { timeout: 20000 });
     await hoverIcon(site, tableSelector);
-    await site.click('#__tp-icon');
-    await site.waitForSelector('#__tp-menu button[data-copy="tsv"]');
+    await clickUi(site, '#__tp-icon');
+    await waitUi(site, '#__tp-menu button[data-copy="tsv"]');
     const shot = path.join(shotDir, shotName);
     await site.screenshot({ path: shot });
     siteShots.push(shot);
@@ -605,7 +636,9 @@ try {
     return rect.top > 40 && rect.bottom < window.innerHeight;
   }, { timeout: 8000 });
   await hoverIcon(page, '#regions');
-  const iconLabel = await page.$eval('#__tp-icon', (node) => node.getAttribute('aria-label'));
+  const iconLabel = await page.evaluate(() => {
+    return document.getElementById('__tp-root').shadowRoot.getElementById('__tp-icon').getAttribute('aria-label');
+  });
   assert(iconLabel.includes('表格'), '悬停图标没有名称');
 
   const csvView = path.join(shotDir, 'csv-view.html');

@@ -153,7 +153,7 @@
     var host = state.tab ? hostOf(state.tab.url) : '';
     var where = host || '当前页';
     var layoutCount = tables.length - dataCount;
-    meta.textContent = where + ' · ' + dataCount + ' 个数据表' + (layoutCount ? '，' + layoutCount + ' 个布局表在末尾' : '');
+    meta.textContent = where + '，' + dataCount + ' 个数据表' + (layoutCount ? '，' + layoutCount + ' 个布局表在末尾' : '');
     downloadAll.disabled = tables.length === 0;
     list.replaceChildren();
     if (!tables.length) {

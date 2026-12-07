@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body data-lang="zh">
+  <a class="skip" href="#content"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
   <div class="wrap">
     <header class="bar">
       <a class="brand" href="/"><span class="seal" aria-hidden="true"></span>表采</a>
@@ -22,135 +23,143 @@
       </nav>
     </header>
 
-    <section class="hero">
-      <div>
-        <svg class="sketch" viewBox="0 0 220 92" aria-hidden="true">
-          <path d="M8 14h188c6 1 10 4 12 10v52c-1 7-5 11-12 12H18c-8-1-12-6-13-13V24c1-7 5-11 13-12z" fill="none" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M8 36h198M70 36v52M140 36v52" fill="none" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M18 52h40M82 50h46M152 53h40M18 70h36M84 72h42M154 69h38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-        <h1>表采</h1>
-        <p class="lede zh">悬停表格，立刻复制。不跳转，无广告。</p>
-        <p class="lede en">Hover a table. Copy it here. No redirects, no ads.</p>
-        <p class="sub zh">在当前网页上复制或下载表格。Excel、Markdown 排在最前，一共 13 种格式，全部在你的浏览器里完成。</p>
-        <p class="sub en">Copy or download tables on the page you are already viewing. Excel and Markdown come first, among 13 formats, all generated in your browser.</p>
-        <div class="actions" id="install">
-          <a class="btn primary" data-link="chrome" href="https://github.com/zcpua/table-extractor#install">Chrome</a>
-          <a class="btn primary" data-link="edge" href="https://github.com/zcpua/table-extractor#install">Edge</a>
-          <a class="btn ghost" data-link="github" href="https://github.com/zcpua/table-extractor">GitHub</a>
+    <main id="content">
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>
+            <span class="zh">悬停表格，立刻复制。</span>
+            <span class="en">Hover a table. Copy it here.</span>
+          </h1>
+          <p class="lede zh">不跳转，无广告。Excel 与 Markdown 排在最前，一共 13 种格式，全部在你的浏览器里完成。</p>
+          <p class="lede en">No redirects, no ads. Excel and Markdown come first, among 13 formats, all generated in your browser.</p>
+          <div class="actions" id="install">
+            <a class="btn primary" data-link="chrome" href="https://github.com/zcpua/table-extractor#install">Chrome</a>
+            <a class="btn primary" data-link="edge" href="https://github.com/zcpua/table-extractor#install">Edge</a>
+            <a class="btn ghost" data-link="github" href="https://github.com/zcpua/table-extractor">GitHub</a>
+          </div>
+          <p class="note zh">商店页面还没上线。上面的按钮暂时打开 GitHub 上的安装说明。上架后只改 <code>site/public/config.js</code> 里的两个链接。</p>
+          <p class="note en">The store listings are not live yet. Those buttons open the GitHub install steps for now. After publication, change only the two URLs in <code>site/public/config.js</code>.</p>
         </div>
-        <p class="note zh">商店页面还没上线。上面的按钮暂时打开 GitHub 上的安装说明。上架后只改 <code>site/public/config.js</code> 里的两个链接。</p>
-        <p class="note en">The store listings are not live yet. Those buttons open the GitHub install steps for now. After publication, change only the two URLs in <code>site/public/config.js</code>.</p>
-      </div>
-      <div class="shot">
-        <img src="/media/hover-menu.png" alt="表采悬停菜单，Excel 与 Markdown 在最前，每行有复制和下载图标">
-      </div>
-    </section>
-
-    <section id="features">
-      <h2 class="zh">它做什么</h2>
-      <h2 class="en">What it does</h2>
-      <p class="section-lead zh">不打开别的网站，也不经过广告页。</p>
-      <p class="section-lead en">Nothing sends you to another site, and there is no ad page in the middle.</p>
-      <div class="grid">
-        <article class="card">
-          <h3 class="zh">悬停菜单</h3>
-          <h3 class="en">Hover menu</h3>
-          <p class="zh">鼠标停在表格上就出现图标。点开后，点名称或剪贴板图标即复制，箭头图标则下载。</p>
-          <p class="en">An icon appears on the table. The name or clipboard icon copies; the arrow downloads.</p>
-        </article>
-        <article class="card">
-          <h3 class="zh">13 种格式</h3>
-          <h3 class="en">13 formats</h3>
-          <p class="zh">Excel 与 Markdown 在最前，其后是 TSV、CSV、JSON、HTML、SQL、LaTeX、Python、pandas、YAML、ASCII、R。</p>
-          <p class="en">Excel and Markdown lead, then TSV, CSV, JSON, HTML, SQL, LaTeX, Python, pandas, YAML, ASCII, and R.</p>
-        </article>
-        <article class="card">
-          <h3 class="zh">一键复制</h3>
-          <h3 class="en">Quick copy</h3>
-          <p class="zh">菜单最上方记住上次用过的格式。默认是 TSV，方便贴进 Excel、Google 表格或 WPS。</p>
-          <p class="en">The top of the menu repeats the last format. It starts as TSV, which pastes into Excel, Google Sheets, or WPS.</p>
-        </article>
-        <article class="card">
-          <h3 class="zh">右键下载 Excel</h3>
-          <h3 class="en">Right-click Excel</h3>
-          <p class="zh">在表格里右键，选择「下载表格为 Excel」，下载光标下的那一张表。</p>
-          <p class="en">Right-click a table and choose “下载表格为 Excel” to download that table.</p>
-        </article>
-        <article class="card">
-          <h3 class="zh">div 网格</h3>
-          <h3 class="en">Div grids</h3>
-          <p class="zh">没有 table 标签、也没有 ARIA 角色时，整齐重复的行也会被认出来，排在真正的表格后面。</p>
-          <p class="en">Repeated rows without a table tag or ARIA role are detected too, and listed after real tables.</p>
-        </article>
-        <article class="card">
-          <h3 class="zh">只在本机</h3>
-          <h3 class="en">Stays on device</h3>
-          <p class="zh">没有服务器，没有统计，扩展自己不发起网络请求。表格内容不会被上传。</p>
-          <p class="en">No server and no analytics. The extension makes no network requests and does not upload table contents.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="shots">
-      <h2 class="zh">实际界面</h2>
-      <h2 class="en">The real interface</h2>
-      <p class="section-lead zh">下面是扩展在 Chrome 里的截图，不是示意图。</p>
-      <p class="section-lead en">These are screenshots from the extension running in Chrome.</p>
-      <div class="gallery">
-        <figure class="shot">
-          <img src="/media/hover-menu.png" alt="测试页上的格式菜单">
-          <figcaption class="zh">测试页：Excel、Markdown 在最前，右侧是复制和下载图标。</figcaption>
-          <figcaption class="en">Test page: Excel and Markdown first, with copy and download icons.</figcaption>
+        <figure class="hero-sheet">
+          <div class="sheet">
+            <svg class="sheet-svg" viewBox="0 0 640 480" aria-hidden="true">
+              <path class="draw" pathLength="1" d="M8 16 H632 V464 H8 Z"/>
+            </svg>
+            <div class="sheet-cell">
+              <img src="/media/hover-menu.png" alt="表采悬停菜单，Excel 与 Markdown 在最前，每行有复制和下载图标">
+            </div>
+            <span class="bleed-line" aria-hidden="true"></span>
+          </div>
         </figure>
-        <figure class="shot">
-          <img src="/media/context-menu.png" alt="右键菜单中的下载表格为 Excel">
-          <figcaption class="zh">右键菜单里的「下载表格为 Excel」。</figcaption>
-          <figcaption class="en">The browser context menu item that downloads the table as Excel.</figcaption>
-        </figure>
-        <figure class="shot">
-          <img src="/media/wikipedia.png" alt="中文维基表格上的表采菜单">
-          <figcaption class="zh">中文维基百科的 ISO 3166-1 表格。</figcaption>
-          <figcaption class="en">The ISO 3166-1 table on Chinese Wikipedia.</figcaption>
-        </figure>
-      </div>
-    </section>
+      </section>
 
-    <section class="faq" id="faq">
-      <h2 class="zh">常见问题</h2>
-      <h2 class="en">FAQ</h2>
-      <details>
-        <summary class="zh">会把表格发到别的网站吗？</summary>
-        <summary class="en">Does it send tables anywhere?</summary>
-        <p class="zh">不会。复制进剪贴板，或下载到你的电脑。扩展不发起网络请求。</p>
-        <p class="en">No. Copy goes to the clipboard, or a file is saved on your computer. The extension does not make network requests.</p>
-      </details>
-      <details>
-        <summary class="zh">为什么要读取所有网站？</summary>
-        <summary class="en">Why can it read every site?</summary>
-        <p class="zh">这样图标才能在你打开网页时自己出现，并跟上后来插入的表格。可以在弹窗里全局关闭，或只暂停当前网站。</p>
-        <p class="en">So the icon can appear as soon as you open a page, including tables that show up later. Turn it off globally, or pause the current site, from the popup.</p>
-      </details>
-      <details>
-        <summary class="zh">Excel 的复制和下载有什么不同？</summary>
-        <summary class="en">How do Excel copy and download differ?</summary>
-        <p class="zh">复制得到 HTML 表格，可以贴进 Excel。下载得到真正的 .xlsx 文件。</p>
-        <p class="en">Copy produces an HTML table Excel can paste. Download produces a real .xlsx file.</p>
-      </details>
-      <details>
-        <summary class="zh">商店按钮为什么打开 GitHub？</summary>
-        <summary class="en">Why do the store buttons open GitHub?</summary>
-        <p class="zh">Chrome 网上应用店和 Edge 加载项还没有上架。链接集中写在 <code>site/public/config.js</code>。</p>
-        <p class="en">The Chrome Web Store and Edge Add-ons listings are not published yet. Both URLs live in <code>site/public/config.js</code>.</p>
-      </details>
-    </section>
+      <section class="band" id="features">
+        <h2 class="zh">它做什么</h2>
+        <h2 class="en">What it does</h2>
+        <p class="section-lead zh">不打开别的网站，也不经过广告页。</p>
+        <p class="section-lead en">Nothing sends you to another site, and there is no ad page in the middle.</p>
+        <div class="ruled">
+          <article>
+            <h3 class="zh">悬停菜单</h3>
+            <h3 class="en">Hover menu</h3>
+            <p class="zh">鼠标停在表格上就出现图标。点开后，点名称或剪贴板图标即复制，箭头图标则下载。</p>
+            <p class="en">An icon appears on the table. The name or clipboard icon copies; the arrow downloads.</p>
+          </article>
+          <article>
+            <h3 class="zh">13 种格式</h3>
+            <h3 class="en">13 formats</h3>
+            <p class="zh">Excel 与 Markdown 在最前，其后是 TSV、CSV、JSON、HTML、SQL、LaTeX、Python、pandas、YAML、ASCII、R。</p>
+            <p class="en">Excel and Markdown lead, then TSV, CSV, JSON, HTML, SQL, LaTeX, Python, pandas, YAML, ASCII, and R.</p>
+          </article>
+          <article>
+            <h3 class="zh">一键复制</h3>
+            <h3 class="en">Quick copy</h3>
+            <p class="zh">菜单最上方记住上次用过的格式。默认是 TSV，方便贴进 Excel、Google 表格或 WPS。</p>
+            <p class="en">The top of the menu repeats the last format. It starts as TSV, which pastes into Excel, Google Sheets, or WPS.</p>
+          </article>
+          <article>
+            <h3 class="zh">右键下载 Excel</h3>
+            <h3 class="en">Right-click Excel</h3>
+            <p class="zh">在表格里右键，选择「下载表格为 Excel」，下载光标下的那一张表。</p>
+            <p class="en">Right-click a table and choose “下载表格为 Excel” to download that table.</p>
+          </article>
+          <article>
+            <h3 class="zh">div 网格</h3>
+            <h3 class="en">Div grids</h3>
+            <p class="zh">没有 table 标签、也没有 ARIA 角色时，整齐重复的行也会被认出来，排在真正的表格后面。</p>
+            <p class="en">Repeated rows without a table tag or ARIA role are detected too, and listed after real tables.</p>
+          </article>
+          <article>
+            <h3 class="zh">只在本机</h3>
+            <h3 class="en">Stays on device</h3>
+            <p class="zh">没有服务器，没有统计，扩展自己不发起网络请求。表格内容不会被上传。</p>
+            <p class="en">No server and no analytics. The extension makes no network requests and does not upload table contents.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="shots">
+        <h2 class="zh">实际界面</h2>
+        <h2 class="en">The real interface</h2>
+        <p class="section-lead zh">下面是扩展在 Chrome 里的截图，不是示意图。</p>
+        <p class="section-lead en">These are screenshots from the extension running in Chrome.</p>
+        <div class="gallery">
+          <figure>
+            <div class="shot">
+              <img src="/media/hover-menu.png" alt="测试页上的格式菜单">
+            </div>
+            <figcaption class="zh">测试页：Excel、Markdown 在最前，右侧是复制和下载图标。</figcaption>
+            <figcaption class="en">Test page: Excel and Markdown first, with copy and download icons.</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="/media/context-menu.png" alt="右键菜单中的下载表格为 Excel">
+            </div>
+            <figcaption class="zh">右键菜单里的「下载表格为 Excel」。</figcaption>
+            <figcaption class="en">The browser context menu item that downloads the table as Excel.</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="/media/wikipedia.png" alt="中文维基表格上的表采菜单">
+            </div>
+            <figcaption class="zh">中文维基百科的 ISO 3166-1 表格。</figcaption>
+            <figcaption class="en">The ISO 3166-1 table on Chinese Wikipedia.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="faq" id="faq">
+        <h2 class="zh">常见问题</h2>
+        <h2 class="en">FAQ</h2>
+        <details>
+          <summary><span class="zh">会把表格发到别的网站吗？</span><span class="en">Does it send tables anywhere?</span></summary>
+          <p class="zh">不会。复制进剪贴板，或下载到你的电脑。扩展不发起网络请求。</p>
+          <p class="en">No. Copy goes to the clipboard, or a file is saved on your computer. The extension does not make network requests.</p>
+        </details>
+        <details>
+          <summary><span class="zh">为什么要读取所有网站？</span><span class="en">Why can it read every site?</span></summary>
+          <p class="zh">这样图标才能在你打开网页时自己出现，并跟上后来插入的表格。可以在弹窗里全局关闭，或只暂停当前网站。</p>
+          <p class="en">So the icon can appear as soon as you open a page, including tables that show up later. Turn it off globally, or pause the current site, from the popup.</p>
+        </details>
+        <details>
+          <summary><span class="zh">Excel 的复制和下载有什么不同？</span><span class="en">How do Excel copy and download differ?</span></summary>
+          <p class="zh">复制得到 HTML 表格，可以贴进 Excel。下载得到真正的 .xlsx 文件。</p>
+          <p class="en">Copy produces an HTML table Excel can paste. Download produces a real .xlsx file.</p>
+        </details>
+        <details>
+          <summary><span class="zh">商店按钮为什么打开 GitHub？</span><span class="en">Why do the store buttons open GitHub?</span></summary>
+          <p class="zh">Chrome 网上应用店和 Edge 加载项还没有上架。链接集中写在 <code>site/public/config.js</code>。</p>
+          <p class="en">The Chrome Web Store and Edge Add-ons listings are not published yet. Both URLs live in <code>site/public/config.js</code>.</p>
+        </details>
+      </section>
+    </main>
 
     <footer>
-      <span class="zh">表采 · MIT 许可 · 表格只留在本机</span>
-      <span class="en">表采 · MIT License · tables stay on your device</span>
-      <span>
+      <span class="zh">表采。MIT 许可。表格只留在本机。</span>
+      <span class="en">表采. MIT License. Tables stay on your device.</span>
+      <span class="links">
         <a href="/privacy"><span class="zh">隐私政策</span><span class="en">Privacy</span></a>
-        · <a data-link="github" href="https://github.com/zcpua/table-extractor">GitHub</a>
+        <a data-link="github" href="https://github.com/zcpua/table-extractor">GitHub</a>
       </span>
     </footer>
   </div>
