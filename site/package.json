@@ -1,0 +1,12 @@
+{
+  "name": "table-extractor-site",
+  "private": true,
+  "description": "Product site for 表采, served as Cloudflare Worker static assets.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0"
+  }
+}

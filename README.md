@@ -1,6 +1,12 @@
 # 表采
 
+[English](#english)
+
 表采是一个 Manifest V3 浏览器扩展，用于 **Chrome** 和 **Edge**。鼠标停在网页表格上会出现一个小图标，点开就能在本机复制或下载。不跳转到别的网站，没有广告，也没有统计。所有格式都在浏览器里生成。
+
+源码：<https://github.com/zcpua/table-extractor>。产品站在 `site/`，商店材料在 `store/`。
+
+<a id="install"></a>
 
 ## 能识别什么
 
@@ -138,19 +144,77 @@ npm run icons    # 绘制工具栏图标
 - 隐藏的表格仍出现在弹窗列表里，页面上不显示悬停图标
 - 页面若只改了单元格里的文字、没有增删节点，悬停图标里的内容要等下一次扫描（打开弹窗点「重新扫描」，或等页面增删节点）
 
+## 产品网站
+
+`site/` 是 Cloudflare Worker 静态站点，名称 `table-extractor`。
+
+```bash
+npm install --prefix site
+npm run site      # wrangler dev
+npm run deploy    # wrangler deploy，需要你自己的 Cloudflare 登录
+```
+
 ## 目录
 
 ```
 manifest.json
-popup/          弹窗页面
-src/extract.js  识别与 CSV / TSV / Markdown / xlsx
-src/content.js  注入页面：高亮、悬浮按钮、监听后续表格
-src/background.js
-lib/            SheetJS 社区版与许可证
+popup/          弹窗
+src/            识别、悬停菜单、右键下载
+lib/            随包的 SheetJS 社区版与许可证
 icons/
+site/           产品网站
+store/          商店文案与图片
 test/           测试页与自动化测试
 ```
 
 ## 许可
 
-扩展源码以仓库中的文件为准，可自由修改自用。`lib/xlsx.mini.min.js` 是 SheetJS Community Edition，许可证见 `lib/xlsx.LICENSE`（Apache-2.0）。扩展只用它来生成 xlsx，不会解析外部工作簿。
+本仓库代码采用 [MIT 许可](LICENSE)。`lib/xlsx.mini.min.js` 是 SheetJS Community Edition，许可证见 `lib/xlsx.LICENSE`（Apache-2.0）。扩展只用它来生成 xlsx，不会解析外部工作簿。
+
+## English
+
+表采 (Table Extractor) is a Manifest V3 extension for Chrome and Edge. Hover a table on the page you are viewing, then copy or download it. There is no redirect, no ad, and no analytics. Every format is generated in the browser.
+
+Repository: <https://github.com/zcpua/table-extractor>.
+
+### Install from GitHub
+
+1. Clone this repository.
+2. Chrome: open `chrome://extensions`, turn on Developer mode, choose “Load unpacked”, and select the folder that contains `manifest.json`.
+3. Edge: open `edge://extensions`, turn on developer mode, and load the same folder.
+4. Pin the icon. Open any normal web page. The hover icon appears on its own.
+
+A local test page is in `test/`. From the repo root:
+
+```bash
+python3 -m http.server 8765 -d test
+```
+
+Open `http://127.0.0.1:8765/`. `file://` pages need “Allow access to file URLs” on the extension’s details page.
+
+### What you get
+
+- Hover menu with copy and download icons. Excel and Markdown are first, then TSV, CSV, JSON, HTML, SQL, LaTeX, Python, pandas, YAML, ASCII, and R.
+- Quick copy of the last format. It starts as TSV.
+- Right-click “下载表格为 Excel” for the table under the cursor.
+- HTML tables, ARIA grids, same-origin and cross-origin frames, and repeated div grids ranked after real tables.
+- Popup toggles: hover icon off globally, or paused for this site.
+
+Excel copy pastes an HTML table. Excel download is a `.xlsx` file built with SheetJS bundled in `lib/` (Apache-2.0). CSV is UTF-8 with a BOM.
+
+The extension does not collect data and does not make network requests. See `site/public/privacy/index.html`.
+
+### Website and store kit
+
+```bash
+npm install --prefix site
+npm run site
+npm run deploy
+npm run pack
+```
+
+`npm run deploy` runs `wrangler deploy` for the Worker named `table-extractor`. You need your own Cloudflare login. `store/` has listing copy, permission justifications, and images for the Chrome Web Store and Edge Add-ons.
+
+### License
+
+MIT for this repository. The vendored SheetJS file remains Apache-2.0; see `lib/xlsx.LICENSE`.

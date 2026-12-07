@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隐私政策 · 表采</title>
+  <meta name="description" content="表采不收集数据，不上传表格，扩展自身不发起网络请求。">
+  <link rel="icon" href="/media/icon128.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-lang="zh">
+  <div class="wrap policy">
+    <header class="bar">
+      <a class="brand" href="/"><span class="seal" aria-hidden="true"></span>表采</a>
+      <nav>
+        <a href="/"><span class="zh">首页</span><span class="en">Home</span></a>
+        <a data-link="github" href="https://github.com/zcpua/table-extractor">GitHub</a>
+        <button id="lang" type="button">English</button>
+      </nav>
+    </header>
+
+    <h1 class="zh">隐私政策</h1>
+    <h1 class="en">Privacy policy</h1>
+    <p class="zh">适用于浏览器扩展「表采」（Table Extractor）以及本产品网站。生效日期：2026-12-07。</p>
+    <p class="en">This policy covers the 表采 (Table Extractor) browser extension and this product site. Effective 2026-12-07.</p>
+
+    <h2 class="zh">不收集数据</h2>
+    <h2 class="en">No data collection</h2>
+    <p class="zh">扩展不收集、不出售、不传输个人数据。没有账号，没有分析，没有远程服务器。表格内容只在你的设备上处理：复制到剪贴板，或保存为你下载的文件。</p>
+    <p class="en">The extension does not collect, sell, or transmit personal data. There is no account, no analytics, and no remote server. Table contents are handled only on your device: copied to the clipboard, or saved as a file you download.</p>
+    <p class="zh">本网站是静态页面，不设置跟踪 Cookie，不嵌入第三方脚本。</p>
+    <p class="en">This website is static. It sets no tracking cookies and embeds no third-party scripts.</p>
+
+    <h2 class="zh">扩展不发起网络请求</h2>
+    <h2 class="en">The extension makes no network requests</h2>
+    <p class="zh">表采的代码里没有向开发者或第三方发送数据的请求。Excel 文件由随扩展打包的 SheetJS 在本地生成，不从 CDN 加载。浏览器本身仍会加载你正在看的网页，那不是扩展发出的请求。</p>
+    <p class="en">The extension code does not send data to the developer or to any third party. Excel files are built locally with SheetJS bundled inside the extension, not loaded from a CDN. Your browser still loads the page you chose to open; that request is not made by the extension.</p>
+
+    <h2 class="zh">各项权限用来做什么</h2>
+    <h2 class="en">What each permission is for</h2>
+    <table>
+      <thead>
+        <tr>
+          <th><span class="zh">权限</span><span class="en">Permission</span></th>
+          <th><span class="zh">用途</span><span class="en">Why</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>&lt;all_urls&gt;</code></td>
+          <td>
+            <span class="zh">让悬停图标在普通网页上自己出现，并识别稍后插入的表格。数据不离开本机。可在弹窗里全局关闭，或暂停当前网站。</span>
+            <span class="en">Lets the hover icon appear on ordinary pages and notice tables inserted later. Data stays on the device. You can disable it globally or pause the current site.</span>
+          </td>
+        </tr>
+        <tr>
+          <td><code>contextMenus</code></td>
+          <td>
+            <span class="zh">只在检测到的表格上显示「下载表格为 Excel」，并下载这一张表。</span>
+            <span class="en">Shows “下载表格为 Excel” when you right-click a detected table, and downloads that table.</span>
+          </td>
+        </tr>
+        <tr>
+          <td><code>storage</code></td>
+          <td>
+            <span class="zh">只保存在本机：悬停图标是否开启、哪些网站被暂停、上次使用的格式。</span>
+            <span class="en">Stores only on this device: whether the hover icon is on, which sites are paused, and the last format used.</span>
+          </td>
+        </tr>
+        <tr>
+          <td><code>scripting</code></td>
+          <td>
+            <span class="zh">弹窗用来在当前页扫描表格、滚动并高亮你点的那一张。</span>
+            <span class="en">The popup uses it to scan the current page and scroll to the table you pick.</span>
+          </td>
+        </tr>
+        <tr>
+          <td><code>activeTab</code></td>
+          <td>
+            <span class="zh">你点开扩展图标时，允许弹窗读取当前标签页。</span>
+            <span class="en">When you open the toolbar icon, the popup may read the current tab.</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="zh">扩展没有申请剪贴板权限。只有在你点击复制之后，才会通过浏览器的剪贴板接口或选区复制把文本放进剪贴板。</p>
+    <p class="en">The extension does not request a clipboard permission. Text is placed on the clipboard only after you click copy, using the browser clipboard API or a selection copy.</p>
+
+    <h2 class="zh">联系</h2>
+    <h2 class="en">Contact</h2>
+    <p class="zh">问题请发到 <a data-link="github" href="https://github.com/zcpua/table-extractor">GitHub 仓库</a>的 Issues。</p>
+    <p class="en">Open an issue on the <a data-link="github" href="https://github.com/zcpua/table-extractor">GitHub repository</a>.</p>
+  </div>
+  <script src="/config.js"></script>
+  <script src="/site.js"></script>
+</body>
+</html>
