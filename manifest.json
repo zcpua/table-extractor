@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "表采",
   "short_name": "表采",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "悬停网页表格，在本机复制或下载十多种格式。不跳转、不上传。",
   "minimum_chrome_version": "102",
   "permissions": ["storage", "activeTab", "scripting", "contextMenus"],
@@ -34,6 +34,12 @@
   "background": {
     "service_worker": "src/background.js"
   },
+  "web_accessible_resources": [
+    {
+      "resources": ["fonts/*.woff2"],
+      "matches": ["<all_urls>"]
+    }
+  ],
   "commands": {
     "_execute_action": {
       "suggested_key": {
