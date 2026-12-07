@@ -822,6 +822,48 @@
     return FORMATS[0];
   }
 
+  function defaultFormatPrefs() {
+    return FORMATS.map(function (format) {
+      return { id: format.id, enabled: true };
+    });
+  }
+
+  function normalizeFormatPrefs(raw) {
+    var known = {};
+    FORMATS.forEach(function (format) { known[format.id] = true; });
+    var seen = {};
+    var list = [];
+    var input = Array.isArray(raw) ? raw : [];
+    input.forEach(function (item) {
+      var id = item && item.id;
+      if (!known[id] || seen[id]) return;
+      seen[id] = true;
+      list.push({ id: id, enabled: !(item.enabled === false || item.enabled === 'false') });
+    });
+    FORMATS.forEach(function (format) {
+      if (!seen[format.id]) list.push({ id: format.id, enabled: true });
+    });
+    var enabled = list.some(function (item) { return item.enabled; });
+    if (!enabled && list.length) list[0].enabled = true;
+    return list;
+  }
+
+  function visibleFormats(raw) {
+    return normalizeFormatPrefs(raw).filter(function (item) {
+      return item.enabled;
+    }).map(function (item) {
+      return formatById(item.id);
+    });
+  }
+
+  function resolveQuickFormat(lastId, raw) {
+    var visible = visibleFormats(raw);
+    for (var i = 0; i < visible.length; i++) {
+      if (visible[i].id === lastId) return visible[i];
+    }
+    return visible[0];
+  }
+
   function previewLine(rows) {
     var row = (rows || []).filter(function (line) {
       return line.some(function (value) { return String(value).trim(); });
@@ -846,6 +888,10 @@
     toWorkbookArray: toWorkbookArray,
     renderFormat: renderFormat,
     formatById: formatById,
+    defaultFormatPrefs: defaultFormatPrefs,
+    normalizeFormatPrefs: normalizeFormatPrefs,
+    visibleFormats: visibleFormats,
+    resolveQuickFormat: resolveQuickFormat,
     FORMATS: FORMATS,
     ICONS: ICONS,
     inferCell: inferCell,

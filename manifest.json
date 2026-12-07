@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "表采",
-  "short_name": "表采",
-  "version": "1.3.0",
+  "name": "表格助手 Table Extractor",
+  "short_name": "表格助手",
+  "version": "1.4.0",
+  "homepage_url": "https://table.calvino.top/",
   "description": "悬停网页表格，在本机复制或下载十多种格式。不跳转、不上传。",
   "minimum_chrome_version": "102",
   "permissions": ["storage", "activeTab", "scripting", "contextMenus"],
@@ -17,7 +18,7 @@
     }
   ],
   "action": {
-    "default_title": "表采：提取页面表格",
+    "default_title": "表格助手：提取页面表格",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -40,13 +41,17 @@
       "matches": ["<all_urls>"]
     }
   ],
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
   "commands": {
     "_execute_action": {
       "suggested_key": {
         "default": "Ctrl+Shift+Y",
         "mac": "Command+Shift+Y"
       },
-      "description": "打开表采"
+      "description": "打开表格助手"
     }
   }
 }

@@ -150,7 +150,7 @@ h1 {
 #dirty[hidden], .toast[hidden] { display: none !important; }
 
 main {
-  max-height: 440px;
+  max-height: 360px;
   overflow: auto;
   padding: 0 14px 8px;
   border-top: 1.5px solid var(--ink);
@@ -274,6 +274,13 @@ main {
 footer { padding: 8px 14px 14px; }
 
 footer p { font-size: 12px; line-height: 1.5; }
+
+#formats {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--ink);
+}
 
 .toast {
   position: fixed;

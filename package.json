@@ -2,7 +2,7 @@
   "name": "biaocai",
   "version": "1.0.0",
   "private": true,
-  "description": "表采：识别当前网页中的表格，复制或下载为 CSV / Excel",
+  "description": "表格助手：识别当前网页中的表格，复制或下载为 CSV / Excel",
   "scripts": {
     "vendor": "node scripts/vendor-xlsx.mjs",
     "icons": "python3 scripts/make-icons.py",

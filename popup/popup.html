@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>表采</title>
+  <title>表格助手</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -11,7 +11,7 @@
     <div class="brand">
       <span class="mark" aria-hidden="true"></span>
       <div>
-        <h1>表采</h1>
+        <h1>表格助手</h1>
         <p id="page-meta">正在读取页面…</p>
       </div>
     </div>
@@ -34,6 +34,7 @@
   <main id="list" aria-live="polite"></main>
   <footer>
     <p>悬停表格，点图标即可复制。格式都在本机生成，不会打开其他网站。CSV 带 UTF-8 BOM。</p>
+    <p><a id="formats" href="#">选择格式和顺序</a></p>
   </footer>
   <div id="toast" class="toast" role="status" hidden></div>
   <script src="../lib/xlsx.mini.min.js"></script>

@@ -4,7 +4,7 @@
   var TE = globalThis.TableExtract;
   var HOVER_KEY = 'hoverEnabled';
   var HOSTS_KEY = 'hoverDisabledHosts';
-  var state = { tab: null, tables: [], allFrames: true, scanning: false };
+  var state = { tab: null, tables: [], allFrames: true, scanning: false, formatPrefs: TE.defaultFormatPrefs() };
   var scanToken = 0;
   var toastTimer = 0;
   var highlightTimer = 0;
@@ -37,7 +37,7 @@
   function pageProblem(url) {
     if (!url) return '找不到当前标签页。';
     if (/^(chrome|edge|about|devtools|view-source|chrome-extension|chrome-untrusted):/i.test(url)) {
-      return '无法在浏览器内部页面使用。请打开普通网页后再点表采。';
+      return '无法在浏览器内部页面使用。请打开普通网页后再点表格助手。';
     }
     if (/chromewebstore\.google\.com|microsoftedge\.microsoft\.com\/addons/i.test(url)) {
       return '应用商店页面不允许扩展读取内容。';
@@ -52,7 +52,7 @@
     if (/file:\/\//i.test(message) || /Cannot access contents of url/i.test(message)) {
       return '读取本地文件被拒绝。请在扩展管理页开启「允许访问文件网址」，或用 http 打开页面。';
     }
-    return '无法读取此页面。请刷新网页后重新打开表采。';
+    return '无法读取此页面。请刷新网页后重新打开表格助手。';
   }
 
   function keyOf(table) {
@@ -205,7 +205,7 @@
 
       var actions = document.createElement('div');
       actions.className = 'actions';
-      TE.FORMATS.forEach(function (format) {
+      TE.visibleFormats(state.formatPrefs).forEach(function (format) {
         var row = document.createElement('div');
         row.className = 'row';
         var name = document.createElement('button');
@@ -259,7 +259,7 @@
   }
 
   async function readSettings() {
-    return chrome.storage.local.get({ hoverEnabled: true, hoverDisabledHosts: {} });
+    return chrome.storage.local.get({ hoverEnabled: true, hoverDisabledHosts: {}, formatPrefs: null });
   }
 
   async function scan() {
@@ -281,6 +281,7 @@
       }
       var settings = await readSettings();
       var host = hostOf(tab.url);
+      state.formatPrefs = TE.normalizeFormatPrefs(settings.formatPrefs);
       hoverGlobal.checked = settings.hoverEnabled !== false;
       hoverSite.checked = !!(host && settings.hoverDisabledHosts && settings.hoverDisabledHosts[host]);
       hoverSite.disabled = !host;
@@ -393,6 +394,17 @@
     await chrome.storage.local.set({ hoverEnabled: hoverGlobal.checked, hoverDisabledHosts: hosts });
     hoverSite.disabled = !host;
   }
+
+  document.getElementById('formats').addEventListener('click', function (event) {
+    event.preventDefault();
+    chrome.runtime.openOptionsPage();
+  });
+
+  chrome.storage.onChanged.addListener(function (changes, area) {
+    if (area !== 'local' || !changes.formatPrefs) return;
+    state.formatPrefs = TE.normalizeFormatPrefs(changes.formatPrefs.newValue);
+    if (state.tables.length) render();
+  });
 
   hoverGlobal.addEventListener('change', function () { saveHover().catch(function (err) { console.error(err); }); });
   hoverSite.addEventListener('change', function () { saveHover().catch(function (err) { console.error(err); }); });
