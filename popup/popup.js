@@ -238,7 +238,7 @@
     var count = dataCount || tables.length;
     if (state.tab) {
       chrome.action.setBadgeText({ tabId: state.tab.id, text: count ? String(Math.min(count, 99)) : '' }).catch(function () {});
-      chrome.action.setBadgeBackgroundColor({ tabId: state.tab.id, color: '#b4381a' }).catch(function () {});
+      chrome.action.setBadgeBackgroundColor({ tabId: state.tab.id, color: '#111111' }).catch(function () {});
     }
   }
 

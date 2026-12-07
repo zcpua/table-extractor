@@ -59,51 +59,56 @@
       '}',
       '#__tp-icon {',
       '  position: fixed !important;',
-      '  width: 28px !important; height: 28px !important;',
+      '  width: 30px !important; height: 30px !important;',
       '  padding: 0 !important; margin: 0 !important;',
-      '  border: 0 !important; border-radius: 8px !important;',
-      '  background: #b4381a !important; color: #fffaf6 !important;',
-      '  box-shadow: 0 6px 16px rgba(31, 26, 20, .28) !important;',
+      '  border: 1.5px solid #111 !important; border-radius: 3px 8px 3px 7px !important;',
+      '  background: #fff !important; color: #111 !important;',
+      '  box-shadow: none !important;',
       '  cursor: pointer !important; display: grid !important; place-items: center !important;',
       '}',
+      '#__tp-icon:focus-visible { outline: 2px solid #111 !important; outline-offset: 2px !important; }',
       '#__tp-icon[hidden], #__tp-menu[hidden], #__tp-toast[hidden] { display: none !important; }',
       '#__tp-icon svg { display: block !important; width: 16px !important; height: 16px !important; }',
       '#__tp-menu {',
       '  position: fixed !important; width: 248px !important; max-height: 360px !important;',
       '  overflow: auto !important; padding: 6px !important; margin: 0 !important;',
-      '  background: #fffdf9 !important; color: #221c16 !important;',
-      '  border: 1px solid #e4dcd0 !important; border-radius: 12px !important;',
-      '  box-shadow: 0 12px 32px rgba(31, 26, 20, .18) !important;',
+      '  background: #fff !important; color: #111 !important;',
+      '  border: 1.5px solid #111 !important; border-radius: 2px 12px 3px 10px !important;',
+      '  box-shadow: none !important;',
       '}',
       '#__tp-menu button {',
       '  font: 13px/1.2 inherit !important; cursor: pointer !important;',
-      '  border: 0 !important; background: transparent !important; color: #221c16 !important;',
+      '  border: 0 !important; background: transparent !important; color: #111 !important;',
       '}',
+      '#__tp-menu button:focus-visible { outline: 2px solid #111 !important; outline-offset: 1px !important; }',
       '#__tp-quick {',
       '  display: block !important; width: 100% !important; text-align: left !important;',
-      '  background: #b4381a !important; color: #fffaf6 !important;',
-      '  border-radius: 8px !important; padding: 8px 10px !important; margin: 0 0 6px !important;',
+      '  background: #fff !important; color: #111 !important;',
+      '  border: 1.5px solid #111 !important; border-radius: 2px 8px 2px 7px !important;',
+      '  padding: 8px 10px !important; margin: 0 0 6px !important;',
       '}',
+      '#__tp-quick:hover { background: #111 !important; color: #fff !important; }',
       '#__tp-menu .row {',
       '  display: flex !important; align-items: center !important; gap: 4px !important;',
-      '  border-top: 1px solid #f0e8de !important;',
+      '  border-top: 1px solid #111 !important;',
       '}',
       '#__tp-menu .name {',
-      '  flex: 1 !important; text-align: left !important; padding: 6px 8px !important; border-radius: 8px !important;',
+      '  flex: 1 !important; text-align: left !important; padding: 6px 8px !important; border-radius: 2px !important;',
       '  min-width: 0 !important;',
       '}',
       '#__tp-menu .icon-btn {',
       '  flex: none !important; width: 26px !important; height: 26px !important; padding: 0 !important;',
-      '  border-radius: 7px !important; color: #9a3412 !important;',
+      '  border: 1.5px solid transparent !important; border-radius: 2px !important; color: #111 !important;',
       '  display: grid !important; place-items: center !important;',
       '}',
-      '#__tp-menu .name:hover, #__tp-menu .icon-btn:hover { background: #f8efe8 !important; }',
+      '#__tp-menu .name:hover, #__tp-menu .icon-btn:hover { background: transparent !important; border-color: #111 !important; }',
       '#__tp-menu svg { width: 15px !important; height: 15px !important; display: block !important; }',
       '#__tp-toast {',
       '  position: fixed !important; left: 50% !important; bottom: 18px !important;',
       '  transform: translateX(-50%) !important; z-index: 2147483647 !important;',
-      '  background: #221c16 !important; color: #fffaf6 !important;',
-      '  padding: 8px 14px !important; border-radius: 999px !important; font-size: 13px !important;',
+      '  background: #fff !important; color: #111 !important;',
+      '  border: 1.5px solid #111 !important;',
+      '  padding: 8px 14px !important; border-radius: 2px 999px 2px 999px !important; font-size: 13px !important;',
       '}'
     ].join('\n');
     (document.documentElement || document.head).appendChild(style);
@@ -131,6 +136,7 @@
     state.marked.classList.remove('__tp-mark');
     state.marked.style.removeProperty('outline');
     state.marked.style.removeProperty('outline-offset');
+    state.marked.style.removeProperty('box-shadow');
     state.marked.style.removeProperty('scroll-margin');
     state.marked = null;
   }
@@ -140,8 +146,9 @@
     if (!el || !el.isConnected) return;
     state.marked = el;
     el.classList.add('__tp-mark');
-    el.style.setProperty('outline', '2px solid #b4381a', 'important');
-    el.style.setProperty('outline-offset', '2px', 'important');
+    el.style.setProperty('outline', '1.5px solid #111', 'important');
+    el.style.setProperty('outline-offset', '3px', 'important');
+    el.style.setProperty('box-shadow', '0 0 0 1px #fff', 'important');
     if (!scroll) return;
     el.style.setProperty('scroll-margin', '72px', 'important');
     try {

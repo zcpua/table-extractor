@@ -1,6 +1,6 @@
 # 上架核对清单
 
-压缩包：在仓库根目录运行 `npm run pack`，上传 `dist/biaocai.zip`。包内应有 manifest 1.1.1、16/32/48/128 图标，且没有 `test/`、`site/`、`store/`、`node_modules/`。
+压缩包：在仓库根目录运行 `npm run pack`，上传 `dist/biaocai.zip`。包内应有 manifest 1.2.0、16/32/48/128 图标，且没有 `test/`、`site/`、`store/`、`node_modules/`。
 
 隐私政策先部署网站，再把真实地址填进两个商店。占位地址：
 

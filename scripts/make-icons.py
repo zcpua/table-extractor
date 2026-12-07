@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Draw a small cinnabar table-mark icon at several sizes."""
+"""Black-and-white line-art table icon."""
 import struct
 import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "icons"
+INK = (17, 17, 17, 255)
+PAPER = (255, 255, 255, 255)
 
 
 def chunk(tag, data):
@@ -14,9 +16,9 @@ def chunk(tag, data):
 
 def write_png(path, size, pixels):
     raw = bytearray()
-    for y in range(size):
+    for row in pixels:
         raw.append(0)
-        raw.extend(pixels[y])
+        raw.extend(row)
     png = b"\x89PNG\r\n\x1a\n"
     png += chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
     png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
@@ -26,56 +28,55 @@ def write_png(path, size, pixels):
 
 def draw(size):
     scale = 8
-    s = size * scale
-    buf = [[(0, 0, 0, 0) for _ in range(s)] for _ in range(s)]
+    span = size * scale
+    buf = [[(0, 0, 0, 0) for _ in range(span)] for _ in range(span)]
+    stroke = max(scale, int(round(1.5 * scale)))
 
     def put(x, y, color):
-        if 0 <= x < s and 0 <= y < s:
+        if 0 <= x < span and 0 <= y < span:
             buf[y][x] = color
 
-    def fill_round_rect(x0, y0, x1, y1, radius, color):
-        r = radius
+    def fill_round(x0, y0, x1, y1, radius, color):
+        radius = max(0, radius)
         for y in range(y0, y1):
             for x in range(x0, x1):
                 dx = dy = 0
-                if x < x0 + r and y < y0 + r:
-                    dx, dy = (x0 + r - 1) - x, (y0 + r - 1) - y
-                elif x > x1 - 1 - r and y < y0 + r:
-                    dx, dy = x - (x1 - r), (y0 + r - 1) - y
-                elif x < x0 + r and y > y1 - 1 - r:
-                    dx, dy = (x0 + r - 1) - x, y - (y1 - r)
-                elif x > x1 - 1 - r and y > y1 - 1 - r:
-                    dx, dy = x - (x1 - r), y - (y1 - r)
-                if dx * dx + dy * dy <= r * r:
+                if x < x0 + radius and y < y0 + radius:
+                    dx, dy = (x0 + radius - 1) - x, (y0 + radius - 1) - y
+                elif x > x1 - 1 - radius and y < y0 + radius:
+                    dx, dy = x - (x1 - radius), (y0 + radius - 1) - y
+                elif x < x0 + radius and y > y1 - 1 - radius:
+                    dx, dy = (x0 + radius - 1) - x, y - (y1 - radius)
+                elif x > x1 - 1 - radius and y > y1 - 1 - radius:
+                    dx, dy = x - (x1 - radius), y - (y1 - radius)
+                if dx * dx + dy * dy <= radius * radius:
                     put(x, y, color)
 
-    margin = int(s * 0.08)
-    bg = (180, 56, 26, 255)
-    paper = (255, 250, 245, 255)
-    line = (232, 214, 204, 255)
-    fill_round_rect(margin, margin, s - margin, s - margin, int(s * 0.22), bg)
+    margin = int(span * 0.06)
+    radius = int(span * 0.18)
+    fill_round(margin, margin, span - margin, span - margin, radius, INK)
+    fill_round(margin + stroke, margin + stroke, span - margin - stroke, span - margin - stroke, max(0, radius - stroke), PAPER)
 
-    left, top = int(s * 0.26), int(s * 0.28)
-    right, bottom = int(s * 0.74), int(s * 0.74)
-    fill_round_rect(left, top, right, bottom, int(s * 0.06), paper)
-    header_bottom = top + int((bottom - top) * 0.26)
-    for y in range(top, header_bottom):
-        for x in range(left, right):
-            if buf[y][x][0] > 240:
-                put(x, y, bg)
+    left, top = int(span * 0.26), int(span * 0.28)
+    right, bottom = int(span * 0.74), int(span * 0.74)
+    inner = max(1, int(span * 0.035))
+    fill_round(left, top, right, bottom, inner, INK)
+    fill_round(left + stroke, top + stroke, right - stroke, bottom - stroke, max(0, inner - stroke // 2), PAPER)
 
-    body_top = header_bottom
-    cols, rows = 3, 2
-    for i in range(1, cols):
-        x = left + (right - left) * i // cols
-        for y in range(body_top, bottom):
-            if buf[y][x][0] > 230:
-                put(x, y, line)
-    for i in range(1, rows):
-        y = body_top + (bottom - body_top) * i // rows
-        for x in range(left, right):
-            if buf[y][x][0] > 230:
-                put(x, y, line)
+    header = top + int((bottom - top) * 0.34)
+    for y in range(header, header + stroke):
+        for x in range(left + stroke, right - stroke):
+            put(x, y, INK)
+    body_top = header + stroke
+    for frac in (1 / 3, 2 / 3):
+        vx = left + int((right - left) * frac)
+        for x in range(vx, min(right - stroke, vx + stroke)):
+            for y in range(body_top, bottom - stroke):
+                put(x, y, INK)
+    mid = body_top + (bottom - stroke - body_top) // 2
+    for y in range(mid, mid + max(1, stroke - scale // 2)):
+        for x in range(left + stroke, right - stroke):
+            put(x, y, INK)
 
     pixels = []
     for y in range(size):
@@ -98,8 +99,9 @@ def draw(size):
 def main():
     ROOT.mkdir(parents=True, exist_ok=True)
     for size in (16, 32, 48, 128):
-        write_png(ROOT / f"icon{size}.png", size, draw(size))
-        print(ROOT / f"icon{size}.png")
+        path = ROOT / f"icon{size}.png"
+        write_png(path, size, draw(size))
+        print(path)
 
 
 if __name__ == "__main__":
