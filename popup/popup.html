@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>表采</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <h1>表采</h1>
+        <p id="page-meta">正在读取页面…</p>
+      </div>
+    </div>
+    <button id="rescan" type="button">重新扫描</button>
+  </header>
+  <div class="toolbar">
+    <button id="download-all" type="button" disabled title="把每个表格存成一个工作表">全部下载</button>
+    <label class="switch">
+      <input id="overlay" type="checkbox">
+      <span>悬浮按钮</span>
+    </label>
+  </div>
+  <button id="dirty" type="button" hidden>页面表格有变化，点击重新扫描</button>
+  <main id="list" aria-live="polite"></main>
+  <footer>
+    <p>复制为制表符文本，可直接粘贴到 Excel、Google 表格或 WPS。CSV 带 UTF-8 BOM，方便 Excel 打开中文。</p>
+  </footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="../lib/xlsx.mini.min.js"></script>
+  <script src="../src/extract.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

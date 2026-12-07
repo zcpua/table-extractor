@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "表采",
+  "short_name": "表采",
+  "version": "1.0.0",
+  "description": "识别当前网页里的表格，复制到 Excel / WPS，或下载 CSV 与 xlsx。数据只留在本机。",
+  "minimum_chrome_version": "102",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": {
+    "default_title": "表采：提取页面表格",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "打开表采"
+    }
+  }
+}
