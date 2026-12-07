@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>青城茶业 · 三月报表</title>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      margin: 0;
+      background: #f6f3ec;
+      color: #221c16;
+      font-family: "WenQuanYi Micro Hei", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main { max-width: 880px; margin: 0 auto; padding: 28px 20px 64px; }
+    h1 { font-size: 28px; letter-spacing: .04em; margin: 0 0 6px; }
+    .lead { margin: 0 0 22px; color: #655d53; }
+    section { margin: 0 0 28px; }
+    h2 { font-size: 15px; margin: 0 0 8px; color: #655d53; font-weight: 600; }
+    table, [role="grid"] { border-collapse: collapse; width: 100%; background: #fffdf9; }
+    caption { caption-side: top; text-align: left; font-weight: 700; padding: 0 0 8px; color: #221c16; }
+    th, td, [role="columnheader"], [role="gridcell"] {
+      border: 1px solid #e4dcd0;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th, [role="columnheader"] { background: #f7f1ea; font-weight: 650; }
+    [role="grid"] { display: table; }
+    [role="row"] { display: table-row; }
+    [role="columnheader"], [role="gridcell"] { display: table-cell; }
+    iframe { width: 100%; height: 168px; border: 1px solid #e4dcd0; border-radius: 10px; background: #fff; }
+    button {
+      background: #b4381a;
+      color: #fffaf6;
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .nav td { background: #fffdf9; }
+    #dynamic-slot:empty, #ajax-slot:empty { display: none; }
+    .div-grid { display: table; width: 100%; background: #fffdf9; border-collapse: collapse; }
+    .div-grid > div { display: table-row; }
+    .div-grid > div > div { display: table-cell; border: 1px solid #e4dcd0; padding: 8px 10px; }
+    .div-grid > div:first-child > div { background: #f7f1ea; font-weight: 650; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>青城茶业 · 三月报表</h1>
+    <p class="lead">此页面用于验证「表采」扩展：普通表格、合并单元格、ARIA 网格、div 网格、中文、数字、嵌套表、影子 DOM、隐藏表、同源 iframe，以及稍后插入的表格。</p>
+
+    <section>
+      <h2>单行导航，应排到列表末尾</h2>
+      <table class="nav" aria-label="顶部导航">
+        <tr><td>首页</td><td>档案</td><td>联系</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>简单数据表</h2>
+      <table id="sales">
+        <caption>销售明细</caption>
+        <thead>
+          <tr><th>日期</th><th>品名</th><th>数量</th><th>单价</th><th>金额</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2024-03-01</td><td><a href="#longjing">龙井茶叶</a></td><td>12</td><td>88</td><td>1056</td></tr>
+          <tr><td>2024-03-02</td><td>普洱茶饼</td><td>3</td><td>268</td><td>804</td></tr>
+          <tr><td>2024-03-05</td><td>白瓷茶杯</td><td>20</td><td>36.5</td><td>730</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td>合计</td><td></td><td>35</td><td></td><td>2590</td></tr>
+        </tfoot>
+      </table>
+    </section>
+
+    <section>
+      <h2>合并单元格</h2>
+      <table id="regions">
+        <caption>分区业绩（万元）</caption>
+        <thead>
+          <tr>
+            <th rowspan="2">大区</th>
+            <th colspan="2">2024</th>
+          </tr>
+          <tr>
+            <th>上半年</th>
+            <th>下半年</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>华东</td><td>1280</td><td>1560</td></tr>
+          <tr><td>华南</td><td>980</td><td>1100</td></tr>
+          <tr><td>华北</td><td>860</td><td>905</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>ARIA 网格</h2>
+      <div role="grid" aria-label="员工名册">
+        <div role="row">
+          <div role="columnheader">工号</div>
+          <div role="columnheader">姓名</div>
+          <div role="columnheader">城市</div>
+          <div role="columnheader">部门</div>
+        </div>
+        <div role="row">
+          <div role="gridcell">007</div>
+          <div role="gridcell">王芳</div>
+          <div role="gridcell">成都</div>
+          <div role="gridcell">设计</div>
+        </div>
+        <div role="row">
+          <div role="gridcell">018</div>
+          <div role="gridcell">李明</div>
+          <div role="gridcell">杭州</div>
+          <div role="gridcell">销售</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>数字与换行</h2>
+      <table id="figures">
+        <caption>数字摘要</caption>
+        <thead>
+          <tr><th>项目</th><th>数值</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>营业收入</td><td>1234567.89</td><td>含税</td></tr>
+          <tr><td>增长率</td><td>12.5%</td><td>同比</td></tr>
+          <tr><td>盈亏</td><td>-320</td><td>试运营</td></tr>
+          <tr><td>内部编码</td><td>007</td><td>保留前导零</td></tr>
+          <tr><td>发货说明</td><td>请于周五前发货<br>联系人：周倩</td><td>加急</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>嵌套表格</h2>
+      <table id="orders">
+        <caption>订单 A-10086</caption>
+        <thead><tr><th>订单号</th><th>明细</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>A-10086</td>
+            <td>
+              <table id="lines">
+                <caption>订单明细</caption>
+                <thead><tr><th>品名</th><th>数量</th></tr></thead>
+                <tbody>
+                  <tr><td>茶叶</td><td>2</td></tr>
+                  <tr><td>茶杯</td><td>4</td></tr>
+                </tbody>
+              </table>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>开放 Shadow DOM</h2>
+      <div id="shadow-host"></div>
+    </section>
+
+    <section>
+      <h2>单列表格，应视为布局</h2>
+      <table id="layout-side">
+        <caption>侧栏</caption>
+        <tr><td>公告</td></tr>
+        <tr><td>今天库房盘点</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>隐藏的数据表</h2>
+      <table id="archive" hidden>
+        <caption>归档数据</caption>
+        <thead><tr><th>年份</th><th>备注</th></tr></thead>
+        <tbody><tr><td>2022</td><td>已封存</td></tr></tbody>
+      </table>
+      <p>归档数据已折叠，扩展仍应列出并标为隐藏。</p>
+    </section>
+
+    <section>
+      <h2>role=presentation，应跳过</h2>
+      <table role="presentation" aria-label="装饰表格">
+        <tr><td>左</td><td>右</td></tr>
+        <tr><td>上</td><td>下</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>同源 iframe</h2>
+      <iframe title="供应商框架" src="iframe.html"></iframe>
+    </section>
+
+    <section>
+      <h2>没有 table 标签的重复网格</h2>
+      <div id="div-grid" class="div-grid" aria-label="门店库存">
+        <div><div>门店</div><div>城市</div><div>库存</div></div>
+        <div><div>春熙店</div><div>成都</div><div>16</div></div>
+        <div><div>湖滨店</div><div>杭州</div><div>9</div></div>
+        <div><div>宽窄店</div><div>成都</div><div>11</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>稍后出现的表格</h2>
+      <button id="add-table" type="button">插入动态表格</button>
+      <div id="dynamic-slot"></div>
+      <p><button id="load-ajax" type="button">加载异步表格</button></p>
+      <div id="ajax-slot"></div>
+    </section>
+  </main>
+  <script>
+    const host = document.getElementById('shadow-host');
+    const shadow = host.attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<table><caption>影子库存</caption><thead><tr><th>仓库</th><th>库存</th></tr></thead><tbody><tr><td>成都仓</td><td>42</td></tr><tr><td>杭州仓</td><td>17</td></tr></tbody></table>';
+
+    function addQuote(caption, name, price) {
+      const table = document.createElement('table');
+      const cap = document.createElement('caption');
+      cap.textContent = caption;
+      const head = document.createElement('thead');
+      const headRow = document.createElement('tr');
+      ['品名', '报价'].forEach(function (label) {
+        const cell = document.createElement('th');
+        cell.textContent = label;
+        headRow.appendChild(cell);
+      });
+      head.appendChild(headRow);
+      const body = document.createElement('tbody');
+      const row = document.createElement('tr');
+      [name, price].forEach(function (value) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+      body.appendChild(row);
+      table.append(cap, head, body);
+      document.getElementById('dynamic-slot').appendChild(table);
+    }
+    window.addQuote = addQuote;
+    document.getElementById('add-table').addEventListener('click', function () {
+      addQuote('临时报价', '样品茶', '19.9');
+    });
+    document.getElementById('load-ajax').addEventListener('click', function () {
+      window.setTimeout(function () {
+        if (document.querySelector('#ajax-slot table')) return;
+        const table = document.createElement('table');
+        const cap = document.createElement('caption');
+        cap.textContent = '异步到货';
+        const head = document.createElement('thead');
+        head.innerHTML = '<tr><th>批次</th><th>数量</th></tr>';
+        const body = document.createElement('tbody');
+        body.innerHTML = '<tr><td>B-19</td><td>40</td></tr><tr><td>B-20</td><td>15</td></tr>';
+        table.append(cap, head, body);
+        document.getElementById('ajax-slot').appendChild(table);
+      }, 250);
+    });
+  </script>
+</body>
+</html>
