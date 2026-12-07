@@ -242,4 +242,8 @@ const bare = TableExtract.toWorkbookArray([{ caption: '回归', rows: [['甲'], 
 const bareBook = XLSX.read(Buffer.from(bare), { type: 'buffer' });
 assert.deepEqual(XLSX.utils.sheet_to_json(bareBook.Sheets['回归'], { header: 1 }), [['甲'], ['乙']]);
 
+assert.deepEqual(TableExtract.FORMATS.slice(0, 4).map((format) => format.id), ['xlsx', 'md', 'tsv', 'csv']);
+assert.ok(TableExtract.ICONS.copy.includes('<svg'));
+assert.ok(TableExtract.ICONS.download.includes('<svg'));
+
 console.log('unit ok', captions.length, 'tables;', book.SheetNames.length, 'sheets');

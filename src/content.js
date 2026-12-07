@@ -88,13 +88,17 @@
       '  display: flex !important; align-items: center !important; gap: 4px !important;',
       '  border-top: 1px solid #f0e8de !important;',
       '}',
-      '#__tp-menu .copy {',
-      '  flex: 1 !important; text-align: left !important; padding: 7px 8px !important; border-radius: 8px !important;',
+      '#__tp-menu .name {',
+      '  flex: 1 !important; text-align: left !important; padding: 6px 8px !important; border-radius: 8px !important;',
+      '  min-width: 0 !important;',
       '}',
-      '#__tp-menu .copy:hover, #__tp-menu .save:hover { background: #f8efe8 !important; }',
-      '#__tp-menu .save {',
-      '  flex: none !important; color: #9a3412 !important; padding: 4px 8px !important; border-radius: 999px !important;',
+      '#__tp-menu .icon-btn {',
+      '  flex: none !important; width: 26px !important; height: 26px !important; padding: 0 !important;',
+      '  border-radius: 7px !important; color: #9a3412 !important;',
+      '  display: grid !important; place-items: center !important;',
       '}',
+      '#__tp-menu .name:hover, #__tp-menu .icon-btn:hover { background: #f8efe8 !important; }',
+      '#__tp-menu svg { width: 15px !important; height: 15px !important; display: block !important; }',
       '#__tp-toast {',
       '  position: fixed !important; left: 50% !important; bottom: 18px !important;',
       '  transform: translateX(-50%) !important; z-index: 2147483647 !important;',
@@ -302,6 +306,33 @@
     state.icon = button;
   }
 
+  function iconButton(kind, format) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'icon-btn';
+    button.innerHTML = TE.ICONS[kind];
+    if (kind === 'copy') {
+      button.title = '复制';
+      button.setAttribute('aria-label', '复制 ' + format.label);
+      button.setAttribute('data-copy', format.id);
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        copyFormat(format.id);
+      });
+    } else {
+      button.title = '下载';
+      button.setAttribute('aria-label', '下载 ' + format.label);
+      button.setAttribute('data-save', format.id);
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        downloadFormat(format.id);
+      });
+    }
+    return button;
+  }
+
   function openMenu() {
     ensureStyle();
     closeMenu();
@@ -321,27 +352,20 @@
     TE.FORMATS.forEach(function (format) {
       var row = document.createElement('div');
       row.className = 'row';
-      var copy = document.createElement('button');
-      copy.type = 'button';
-      copy.className = 'copy';
-      copy.textContent = format.label;
-      copy.setAttribute('data-copy', format.id);
-      copy.addEventListener('click', function (event) {
+      var name = document.createElement('button');
+      name.type = 'button';
+      name.className = 'name';
+      name.textContent = format.label;
+      name.setAttribute('data-copy', format.id);
+      name.setAttribute('aria-label', '复制 ' + format.label);
+      name.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
         copyFormat(format.id);
       });
-      var save = document.createElement('button');
-      save.type = 'button';
-      save.className = 'save';
-      save.textContent = '下载';
-      save.setAttribute('data-save', format.id);
-      save.addEventListener('click', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        downloadFormat(format.id);
-      });
-      row.append(copy, save);
+      row.appendChild(name);
+      row.appendChild(iconButton('copy', format));
+      row.appendChild(iconButton('download', format));
       menu.appendChild(row);
     });
     menu.addEventListener('mouseenter', function () { state.overUi = true; });

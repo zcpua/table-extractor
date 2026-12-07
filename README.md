@@ -21,13 +21,13 @@
 
 点图标打开菜单：
 
-- 点格式名称会立刻复制，并提示「已复制」
-- 每一行右侧的「下载」把同一格式存成文件
+- 点格式名称或剪贴板图标会立刻复制，并提示「已复制」
+- 同一行的向下箭头把该格式存成文件
 - 最上面的「一键复制」使用上次用过的格式（默认是 TSV）
 
-格式：TSV（适合直接贴进 Excel、Google 表格、WPS）、CSV（UTF-8，带 BOM）、Excel `.xlsx`、Markdown、JSON（用表头当字段的对象数组）、HTML、SQL INSERT、LaTeX、Python 列表、pandas、YAML、ASCII 表格、R `data.frame`。
+列表顺序是 Excel、Markdown，然后 TSV、CSV、JSON、HTML、SQL INSERT、LaTeX、Python 列表、pandas、YAML、ASCII 表格、R `data.frame`。弹窗里每张表用同样的顺序和图标。
 
-点 Excel 的名称时，复制的是 HTML 表格，Excel 可以按表格粘贴；要 `.xlsx` 文件请点那一行的「下载」。生成库是随扩展打包的 [SheetJS Community Edition 0.18.5](https://git.sheetjs.com/sheetjs/sheetjs)（Apache-2.0），不从网络加载。
+点 Excel 的名称或复制图标时，复制的是 HTML 表格，Excel 可以按表格粘贴；`.xlsx` 文件用下载图标。生成库是随扩展打包的 [SheetJS Community Edition 0.18.5](https://git.sheetjs.com/sheetjs/sheetjs)（Apache-2.0），不从网络加载。
 
 纯数字写成 Excel 数值。前导零（如 `007`）、百分号和电话号码保持文本。
 

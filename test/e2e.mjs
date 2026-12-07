@@ -202,7 +202,9 @@ async function clickCardAction(popup, caption, action) {
     const card = [...document.querySelectorAll('.card')].find((node) => {
       return node.querySelector('h2') && node.querySelector('h2').textContent === name;
     });
-    return card.querySelector(`button[data-action="${act}"]`);
+    return card.querySelector(act.indexOf('save:') === 0
+      ? `button[data-save="${act.slice(5)}"]`
+      : `button[data-copy="${act}"]`);
   }, caption, action);
   const element = handle.asElement();
   assert(element, '找不到按钮 ' + caption + ' ' + action);
@@ -379,7 +381,9 @@ try {
   await page.click('#__tp-icon');
   await page.waitForSelector('#__tp-menu button[data-copy="tsv"]');
   await page.waitForFunction(() => document.getElementById('__tp-quick').textContent.includes('TSV'));
-  const menuShot = path.join(shotDir, 'hover_format_menu.png');
+  const order = await page.$$eval('#__tp-menu .name', (nodes) => nodes.map((node) => node.textContent));
+  assert(order[0] === 'Excel' && order[1] === 'Markdown' && order[2] === 'TSV（Excel）', '菜单顺序应为 Excel、Markdown、TSV，实际：' + order.slice(0, 4).join('、'));
+  const menuShot = path.join(shotDir, 'hover_menu_icons.png');
   await page.screenshot({ path: menuShot });
 
   await page.keyboard.press('Escape');
@@ -543,7 +547,7 @@ try {
   assert(copied.includes('成都'), '复制内容应包含中文城市');
 
   const beforeCsv = knownFiles();
-  await clickCardAction(popup, '销售明细', 'csv');
+  await clickCardAction(popup, '销售明细', 'save:csv');
   const csvFile = await waitForNewFile(beforeCsv, '.csv');
   const csvBytes = fs.readFileSync(csvFile);
   assert(
@@ -557,7 +561,7 @@ try {
   console.log('csv', csvFile);
 
   const beforeRegion = knownFiles();
-  await clickCardAction(popup, '分区业绩（万元）', 'csv');
+  await clickCardAction(popup, '分区业绩（万元）', 'save:csv');
   const regionCsv = await waitForNewFile(beforeRegion, '.csv');
   const regionText = fs.readFileSync(regionCsv, 'utf8').replace(/^\uFEFF/, '');
   assert(regionText.includes('华东'), '合并表 CSV 应包含华东');

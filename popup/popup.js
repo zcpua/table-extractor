@@ -68,6 +68,28 @@
     return value.length > max ? value.slice(0, max) + '…' : value;
   }
 
+  function copyHtml(html) {
+    var holder = document.createElement('div');
+    holder.setAttribute('contenteditable', 'true');
+    holder.style.cssText = 'position:fixed;left:-9999px;top:0';
+    holder.innerHTML = html;
+    document.body.appendChild(holder);
+    var range = document.createRange();
+    range.selectNodeContents(holder);
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    selection.removeAllRanges();
+    holder.remove();
+    return ok;
+  }
+
+  function rememberFormat(id) {
+    chrome.storage.local.set({ lastFormat: id }).catch(function () {});
+  }
+
   async function copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -183,18 +205,31 @@
 
       var actions = document.createElement('div');
       actions.className = 'actions';
-      [
-        ['tsv', '复制', '复制为 TSV，可粘贴到 Excel、Google 表格或 WPS'],
-        ['md', 'MD', '复制为 Markdown'],
-        ['csv', 'CSV', '下载 CSV（UTF-8 BOM）'],
-        ['xlsx', 'Excel', '下载 .xlsx']
-      ].forEach(function (item) {
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.action = item[0];
-        button.textContent = item[1];
-        button.title = item[2];
-        actions.appendChild(button);
+      TE.FORMATS.forEach(function (format) {
+        var row = document.createElement('div');
+        row.className = 'row';
+        var name = document.createElement('button');
+        name.type = 'button';
+        name.className = 'name';
+        name.textContent = format.label;
+        name.dataset.copy = format.id;
+        name.setAttribute('aria-label', '复制 ' + format.label);
+        var copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'icon-btn';
+        copy.innerHTML = TE.ICONS.copy;
+        copy.title = '复制';
+        copy.dataset.copy = format.id;
+        copy.setAttribute('aria-label', '复制 ' + format.label);
+        var save = document.createElement('button');
+        save.type = 'button';
+        save.className = 'icon-btn';
+        save.innerHTML = TE.ICONS.download;
+        save.title = '下载';
+        save.dataset.save = format.id;
+        save.setAttribute('aria-label', '下载 ' + format.label);
+        row.append(name, copy, save);
+        actions.appendChild(row);
       });
 
       card.append(titleRow, info, badges, preview, actions);
@@ -306,24 +341,27 @@
     }, 120);
   }
 
-  async function onAction(action, table, index) {
+  async function onAction(kind, formatId, table, index) {
+    var format = TE.formatById(formatId);
     var base = TE.fileBase(table, index);
+    var caption = table.caption || base;
     try {
-      if (action === 'tsv' || action === 'md') {
-        var text = action === 'md' ? TE.toMarkdown(table.rows) : TE.toTSV(table.rows);
-        var ok = await copyText(text);
-        toast(ok ? (action === 'md' ? '已复制 Markdown' : '已复制，可粘贴到 Excel') : '复制失败');
+      if (kind === 'save') {
+        if (format.id === 'xlsx') {
+          downloadBlob(base + '.xlsx', workbookBlob([table]));
+        } else {
+          var fileText = TE.renderFormat(format.id, table.rows, { caption: caption });
+          downloadBlob(base + '.' + format.ext, new Blob([fileText], { type: format.mime }));
+        }
+        rememberFormat(format.id);
+        toast('已开始下载');
         return;
       }
-      if (action === 'csv') {
-        downloadBlob(base + '.csv', new Blob([TE.toCSV(table.rows)], { type: 'text/csv;charset=utf-8' }));
-        toast('已开始下载 CSV');
-        return;
-      }
-      if (action === 'xlsx') {
-        downloadBlob(base + '.xlsx', workbookBlob([table]));
-        toast('已开始下载 Excel');
-      }
+      var ok = false;
+      if (format.id === 'xlsx') ok = copyHtml(TE.toHTML(table.rows));
+      else ok = await copyText(TE.renderFormat(format.id, table.rows, { caption: caption }));
+      rememberFormat(format.id);
+      toast(ok ? '已复制' : '复制失败');
     } catch (err) {
       console.error(err);
       toast('操作失败');
@@ -360,14 +398,15 @@
   hoverSite.addEventListener('change', function () { saveHover().catch(function (err) { console.error(err); }); });
 
   list.addEventListener('click', function (event) {
-    var button = event.target.closest('button[data-action]');
+    var button = event.target.closest('button[data-copy], button[data-save]');
     var card = event.target.closest('[data-key]');
     if (!card) return;
     var table = state.tables.find(function (item) { return keyOf(item) === card.dataset.key; });
     if (!table) return;
     if (button) {
       event.preventDefault();
-      onAction(button.dataset.action, table, state.tables.indexOf(table));
+      var formatId = button.dataset.copy || button.dataset.save;
+      onAction(button.dataset.save ? 'save' : 'copy', formatId, table, state.tables.indexOf(table));
       return;
     }
     scheduleHighlight(table);
