@@ -26,14 +26,14 @@ ffmpeg -y -loglevel error \
   -f lavfi -i "color=c=0xFFFFFF:s=440x280:d=1" \
   -i "$ART/hover_menu_icons.png" \
   -i "$ROOT/icons/icon128.png" \
-  -filter_complex "[1:v]scale=340:-1,crop=270:230:30:20[s];[0:v][2:v]overlay=16:16[b];[b][s]overlay=156:24,drawtext=fontfile=${FONT}:text='表采':fontsize=28:fontcolor=0x111111:x=16:y=168,drawtext=fontfile=${FONT}:text='立刻复制':fontsize=16:fontcolor=0x111111:x=16:y=208" \
+  -filter_complex "[1:v]scale=340:-1,crop=270:230:30:20[s];[0:v][2:v]overlay=16:16[b];[b][s]overlay=156:24,drawtext=fontfile=${FONT}:text='表格助手':fontsize=28:fontcolor=0x111111:x=16:y=168,drawtext=fontfile=${FONT}:text='立刻复制':fontsize=16:fontcolor=0x111111:x=16:y=208" \
   -frames:v 1 "$OUT/promo-440x280.png"
 
 ffmpeg -y -loglevel error \
   -f lavfi -i "color=c=0xFFFFFF:s=1400x560:d=1" \
   -i "$ART/hover_menu_icons.png" \
   -i "$ROOT/icons/icon128.png" \
-  -filter_complex "[1:v]scale=820:-1,crop=820:480[s];[0:v][2:v]overlay=56:70[b];[b][s]overlay=520:40,drawtext=fontfile=${FONT}:text='表采':fontsize=72:fontcolor=0x111111:x=56:y=230,drawtext=fontfile=${FONT}:text='不跳转，无广告':fontsize=32:fontcolor=0x111111:x=56:y=330,drawtext=fontfile=${FONT}:text='在本机复制网页表格':fontsize=24:fontcolor=0x333333:x=56:y=390" \
+  -filter_complex "[1:v]scale=820:-1,crop=820:480[s];[0:v][2:v]overlay=56:70[b];[b][s]overlay=520:40,drawtext=fontfile=${FONT}:text='表格助手':fontsize=72:fontcolor=0x111111:x=56:y=230,drawtext=fontfile=${FONT}:text='不跳转，无广告':fontsize=32:fontcolor=0x111111:x=56:y=330,drawtext=fontfile=${FONT}:text='在本机复制网页表格':fontsize=24:fontcolor=0x333333:x=56:y=390" \
   -frames:v 1 "$OUT/marquee-1400x560.png"
 
 cp "$ROOT/icons/icon128.png" "$OUT/icon-128.png"

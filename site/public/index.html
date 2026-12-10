@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>表采 Table Extractor</title>
+  <title>表格助手 Table Extractor</title>
   <meta name="description" content="悬停网页表格，立刻在本机复制或下载。不跳转，无广告。">
+  <link rel="canonical" href="https://table.calvino.top/">
+  <meta property="og:title" content="表格助手 Table Extractor">
+  <meta property="og:description" content="悬停网页表格，立刻在本机复制或下载。不跳转，无广告。">
+  <meta property="og:url" content="https://table.calvino.top/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://table.calvino.top/media/icon128.png">
+  <meta name="twitter:card" content="summary">
   <link rel="icon" href="/media/icon128.png">
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -12,7 +19,7 @@
   <a class="skip" href="#content"><span class="zh">跳到正文</span><span class="en">Skip to content</span></a>
   <div class="wrap">
     <header class="bar">
-      <a class="brand" href="/"><span class="seal" aria-hidden="true"></span>表采</a>
+      <a class="brand" href="/"><span class="seal" aria-hidden="true"></span>表格助手</a>
       <nav>
         <a href="#features"><span class="zh">功能</span><span class="en">Features</span></a>
         <a href="#shots"><span class="zh">截图</span><span class="en">Screenshots</span></a>
@@ -33,12 +40,18 @@
           <p class="lede zh">不跳转，无广告。Excel 与 Markdown 排在最前，一共 13 种格式，全部在你的浏览器里完成。</p>
           <p class="lede en">No redirects, no ads. Excel and Markdown come first, among 13 formats, all generated in your browser.</p>
           <div class="actions" id="install">
-            <a class="btn primary" data-link="chrome" href="https://github.com/zcpua/table-extractor#install">Chrome</a>
-            <a class="btn primary" data-link="edge" href="https://github.com/zcpua/table-extractor#install">Edge</a>
+            <a class="btn primary" data-link="download" href="https://github.com/zcpua/table-extractor/releases/latest/download/table-extractor.zip"><span class="zh">下载</span><span class="en">Download</span></a>
+            <a class="btn ghost" data-link="chrome" href="https://chromewebstore.google.com/detail/aianfhelnibnmgpdjdimhdjgiiedcgbm"><span class="zh">Chrome 审核中</span><span class="en">Chrome, in review</span></a>
             <a class="btn ghost" data-link="github" href="https://github.com/zcpua/table-extractor">GitHub</a>
           </div>
-          <p class="note zh">商店页面还没上线。上面的按钮暂时打开 GitHub 上的安装说明。上架后只改 <code>site/public/config.js</code> 里的两个链接。</p>
-          <p class="note en">The store listings are not live yet. Those buttons open the GitHub install steps for now. After publication, change only the two URLs in <code>site/public/config.js</code>.</p>
+          <ol class="steps">
+            <li><span class="zh">下载 zip，并解压。</span><span class="en">Download the zip and unzip it.</span></li>
+            <li><span class="zh">打开 chrome://extensions。</span><span class="en">Open chrome://extensions.</span></li>
+            <li><span class="zh">打开开发者模式。</span><span class="en">Turn on Developer mode.</span></li>
+            <li><span class="zh">选择「加载已解压的扩展程序」，选中解压出的文件夹。</span><span class="en">Choose “Load unpacked” and select the unzipped folder.</span></li>
+          </ol>
+          <p class="note zh">Chrome 网上应用店还在审核。按钮已经指向商店页面。Edge 没有单独的商店页，可以用上面的 zip 手动安装。</p>
+          <p class="note en">The Chrome Web Store listing is still in review. That button already opens the store page. There is no separate Edge listing; install the zip by hand.</p>
         </div>
         <figure class="hero-sheet">
           <div class="sheet">
@@ -46,7 +59,7 @@
               <path class="draw" pathLength="1" d="M8 16 H632 V464 H8 Z"/>
             </svg>
             <div class="sheet-cell">
-              <img src="/media/hover-menu.png" alt="表采悬停菜单，Excel 与 Markdown 在最前，每行有复制和下载图标">
+              <img src="/media/hover-menu.png" alt="表格助手悬停菜单，Excel 与 Markdown 在最前，每行有复制和下载图标">
             </div>
             <span class="bleed-line" aria-hidden="true"></span>
           </div>
@@ -120,7 +133,7 @@
           </figure>
           <figure>
             <div class="shot">
-              <img src="/media/wikipedia.png" alt="中文维基表格上的表采菜单">
+              <img src="/media/wikipedia.png" alt="中文维基表格上的表格助手菜单">
             </div>
             <figcaption class="zh">中文维基百科的 ISO 3166-1 表格。</figcaption>
             <figcaption class="en">The ISO 3166-1 table on Chinese Wikipedia.</figcaption>
@@ -147,16 +160,16 @@
           <p class="en">Copy produces an HTML table Excel can paste. Download produces a real .xlsx file.</p>
         </details>
         <details>
-          <summary><span class="zh">商店按钮为什么打开 GitHub？</span><span class="en">Why do the store buttons open GitHub?</span></summary>
-          <p class="zh">Chrome 网上应用店和 Edge 加载项还没有上架。链接集中写在 <code>site/public/config.js</code>。</p>
-          <p class="en">The Chrome Web Store and Edge Add-ons listings are not published yet. Both URLs live in <code>site/public/config.js</code>.</p>
+          <summary><span class="zh">Chrome 按钮为什么还不能安装？</span><span class="en">Why can’t the Chrome button install it yet?</span></summary>
+          <p class="zh">Chrome 网上应用店还在审核，链接写在 <code>site/public/config.js</code>。现在请用本页的下载按钮。</p>
+          <p class="en">The Chrome Web Store listing is still in review. Its URL lives in <code>site/public/config.js</code>. Use the download button on this page until it is approved.</p>
         </details>
       </section>
     </main>
 
     <footer>
-      <span class="zh">表采。MIT 许可。表格只留在本机。</span>
-      <span class="en">表采. MIT License. Tables stay on your device.</span>
+      <span class="zh">表格助手。MIT 许可。表格只留在本机。</span>
+      <span class="en">表格助手. MIT License. Tables stay on your device.</span>
       <span class="links">
         <a href="/privacy"><span class="zh">隐私政策</span><span class="en">Privacy</span></a>
         <a data-link="github" href="https://github.com/zcpua/table-extractor">GitHub</a>

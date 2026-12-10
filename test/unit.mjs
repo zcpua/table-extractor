@@ -243,6 +243,29 @@ const bareBook = XLSX.read(Buffer.from(bare), { type: 'buffer' });
 assert.deepEqual(XLSX.utils.sheet_to_json(bareBook.Sheets['回归'], { header: 1 }), [['甲'], ['乙']]);
 
 assert.deepEqual(TableExtract.FORMATS.slice(0, 4).map((format) => format.id), ['xlsx', 'md', 'tsv', 'csv']);
+
+const custom = TableExtract.normalizeFormatPrefs([
+  { id: 'csv', enabled: true },
+  { id: 'xlsx', enabled: false },
+  { id: 'md', enabled: true },
+  { id: 'nope', enabled: true },
+  { id: 'csv', enabled: false }
+]);
+assert.deepEqual(custom.slice(0, 3).map((item) => item.id), ['csv', 'xlsx', 'md']);
+assert.equal(custom.find((item) => item.id === 'csv').enabled, true);
+assert.equal(custom.find((item) => item.id === 'xlsx').enabled, false);
+assert.equal(custom.length, TableExtract.FORMATS.length);
+assert.deepEqual(TableExtract.visibleFormats(custom).slice(0, 2).map((format) => format.id), ['csv', 'md']);
+assert.equal(TableExtract.resolveQuickFormat('md', custom).id, 'md');
+const onlyCsv = TableExtract.normalizeFormatPrefs(TableExtract.FORMATS.map((format) => ({
+  id: format.id,
+  enabled: format.id === 'csv'
+})));
+assert.deepEqual(TableExtract.visibleFormats(onlyCsv).map((format) => format.id), ['csv']);
+assert.equal(TableExtract.resolveQuickFormat('tsv', onlyCsv).id, 'csv');
+const none = TableExtract.normalizeFormatPrefs(TableExtract.FORMATS.map((format) => ({ id: format.id, enabled: false })));
+assert.equal(none.filter((item) => item.enabled).length, 1);
+assert.equal(TableExtract.resolveQuickFormat('missing', null).id, 'xlsx');
 assert.ok(TableExtract.ICONS.copy.includes('<svg'));
 assert.ok(TableExtract.ICONS.download.includes('<svg'));
 

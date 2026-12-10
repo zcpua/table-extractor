@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>格式 · 表格助手</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand"><span class="mark" aria-hidden="true"></span>表格助手</p>
+      <h1>悬停菜单里的格式</h1>
+      <p class="lede">勾选要出现的格式，并用上下按钮或拖动来排列。Excel 与 Markdown 默认在最前。至少保留一种。</p>
+    </header>
+    <ol id="list"></ol>
+    <p id="status" role="status"></p>
+    <div class="actions">
+      <button id="reset" type="button">恢复默认顺序</button>
+    </div>
+  </main>
+  <script src="../src/extract.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

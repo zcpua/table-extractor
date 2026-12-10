@@ -2,15 +2,15 @@
 
 建议名称 / Suggested name (Chrome 名称上限 75 字符):
 
-`表采 Table Extractor - Copy Tables to Excel`
+`表格助手 Table Extractor - Copy Tables to Excel`
 
 建议分类 / Category: Productivity（效率工具）
 
-隐私政策 URL（部署 Worker 之后把 `<subdomain>` 换成账号子域）:
+隐私政策 URL：
 
-`https://table-extractor.<subdomain>.workers.dev/privacy`
+`https://table.calvino.top/privacy`
 
-在上架前，网站上的 Chrome / Edge 按钮指向 GitHub 安装说明。上架后只改 `site/public/config.js`。
+Chrome 商店还在审核。网站上的下载按钮指向 GitHub Release 的 `table-extractor.zip`。商店链接只写在 `site/public/config.js`。没有 Edge 商店页。
 
 ## zh-CN
 
@@ -20,7 +20,7 @@
 
 ### 详细说明
 
-表采让你在正在看的网页上复制或下载表格，不用跳到别的网站，也没有广告。
+表格助手让你在正在看的网页上复制或下载表格，不用跳到别的网站，也没有广告。
 
 鼠标停在表格上会出现一个小图标。点开菜单后，点格式名称或剪贴板图标就会复制，并提示「已复制」；向下的箭头则把同一格式存成文件。最上方的「一键复制」重复上次用过的格式，默认是适合贴进 Excel、Google 表格和 WPS 的 TSV。
 
@@ -40,7 +40,7 @@ Hover a web table and copy or download it on your device. Excel, Markdown, and 1
 
 ### Detailed description
 
-表采 (Table Extractor) copies or downloads a table on the page you are already viewing. It does not redirect you, and it does not show ads.
+表格助手 (Table Extractor) copies or downloads a table on the page you are already viewing. It does not redirect you, and it does not show ads.
 
 Hover a table and a small icon appears. Open it, then click the format name or the clipboard icon to copy, with a “已复制” confirmation. The down-arrow saves that same format as a file. “一键复制” at the top repeats the last format you used. It starts as TSV, which pastes into Excel, Google Sheets, and WPS.
 

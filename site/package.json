@@ -1,7 +1,7 @@
 {
   "name": "table-extractor-site",
   "private": true,
-  "description": "Product site for 表采, served as Cloudflare Worker static assets.",
+  "description": "Product site for 表格助手, served as Cloudflare Worker static assets.",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"

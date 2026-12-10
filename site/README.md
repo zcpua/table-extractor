@@ -1,4 +1,4 @@
-# 表采产品站
+# 表格助手产品站
 
 Cloudflare Worker 静态资源站点，Worker 名称是 `table-extractor`。页面在 `public/`。
 
@@ -21,6 +21,6 @@ npm run site
 npm run deploy
 ```
 
-该命令在 `site/` 里执行 `wrangler deploy`。上线后的隐私政策地址形如 `https://table-extractor.<你的子域>.workers.dev/privacy`。
+该命令在 `site/` 里执行 `wrangler deploy`。公开地址是 https://table.calvino.top/ ，隐私政策是 https://table.calvino.top/privacy 。`wrangler.jsonc` 的 `not_found_handling` 是 `404-page`，未知路径返回 `public/404.html`。
 
-商店按钮的地址只写在 `public/config.js`。
+商店按钮和下载按钮的地址只写在 `public/config.js`。

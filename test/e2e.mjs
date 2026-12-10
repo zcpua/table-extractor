@@ -132,7 +132,7 @@ async function openPopup(browser, page) {
   const extensions = await browser.extensions();
   let ext = null;
   for (const item of extensions.values()) {
-    if (item.name === '表采') ext = item;
+    if (item.name === '表格助手 Table Extractor') ext = item;
   }
   assert(ext, '扩展未出现在浏览器中');
   await ext.triggerAction(page);

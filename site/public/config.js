@@ -1,8 +1,8 @@
-// Store listings are not live yet. Point both install buttons at the
-// GitHub install instructions until the Chrome Web Store and Edge Add-ons
-// URLs exist, then replace only these two strings.
+// Chrome Web Store listing is in review. The download button always points
+// at the stable asset name published by .github/workflows/release.yml.
 window.BIAOCAI = {
-  chrome: "https://github.com/zcpua/table-extractor#install",
-  edge: "https://github.com/zcpua/table-extractor#install",
-  github: "https://github.com/zcpua/table-extractor"
+  chrome: "https://chromewebstore.google.com/detail/aianfhelnibnmgpdjdimhdjgiiedcgbm",
+  download: "https://github.com/zcpua/table-extractor/releases/latest/download/table-extractor.zip",
+  github: "https://github.com/zcpua/table-extractor",
+  site: "https://table.calvino.top/"
 };

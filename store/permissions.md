@@ -1,6 +1,6 @@
 # 单一用途、权限说明、远程代码与数据使用
 
-把下面的英文答在 Chrome Web Store / Edge 的审核表里。中文是给你对照的。
+把下面的英文答在 Chrome Web Store 的审核表里。中文是给你对照的。
 
 ## 单一用途 / Single purpose
 
@@ -78,7 +78,7 @@ No. Scripts, styles, and the Excel library are packaged with the extension. `lib
 
 在 “Does this item collect or use user data?” 选 **No**。
 
-理由：Chrome 与 Edge 把 “collect” 理解为离开用户设备。表采不传输表格、不传输浏览记录、不传输个人身份信息，也不在本地之外保存这些内容。
+理由：Chrome 把 “collect” 理解为离开用户设备。表格助手不传输表格、不传输浏览记录、不传输个人身份信息，也不在本地之外保存这些内容。
 
 若表单仍按宿主权限追问 “website content”，补充说明：
 

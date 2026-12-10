@@ -1,10 +1,10 @@
-# 表采
+# 表格助手
 
 [English](#english)
 
-表采是一个 Manifest V3 浏览器扩展，用于 **Chrome** 和 **Edge**。鼠标停在网页表格上会出现一个小图标，点开就能在本机复制或下载。不跳转到别的网站，没有广告，也没有统计。所有格式都在浏览器里生成。
+表格助手（Table Extractor）是一个 Manifest V3 浏览器扩展，面向 **Chrome**。鼠标停在网页表格上会出现一个小图标，点开就能在本机复制或下载。不跳转到别的网站，没有广告，也没有统计。所有格式都在浏览器里生成。Edge 没有单独的商店页，可以按同样的步骤手动加载这个目录。
 
-源码：<https://github.com/zcpua/table-extractor>。产品站在 `site/`，商店材料在 `store/`。
+源码：<https://github.com/zcpua/table-extractor>。产品站：<https://table.calvino.top/>。商店材料在 `store/`。
 
 <a id="install"></a>
 
@@ -31,7 +31,7 @@
 - 同一行的向下箭头把该格式存成文件
 - 最上面的「一键复制」使用上次用过的格式（默认是 TSV）
 
-列表顺序是 Excel、Markdown，然后 TSV、CSV、JSON、HTML、SQL INSERT、LaTeX、Python 列表、pandas、YAML、ASCII 表格、R `data.frame`。弹窗里每张表用同样的顺序和图标。
+默认顺序是 Excel、Markdown，然后 TSV、CSV、JSON、HTML、SQL INSERT、LaTeX、Python 列表、pandas、YAML、ASCII 表格、R `data.frame`。弹窗里每张表用同样的顺序和图标。在弹窗里点「选择格式和顺序」，或打开扩展的选项页，可以勾选要显示的格式并上下移动或拖动排序。至少保留一种。如果「一键复制」记住的格式被关掉，它会改用当前列表里的第一种。
 
 点 Excel 的名称或复制图标时，复制的是 HTML 表格，Excel 可以按表格粘贴；`.xlsx` 文件用下载图标。生成库是随扩展打包的 [SheetJS Community Edition 0.18.5](https://git.sheetjs.com/sheetjs/sheetjs)（Apache-2.0），不从网络加载。
 
@@ -41,7 +41,7 @@
 
 弹窗里可以关掉全部网站的悬停图标，也可以只暂停当前网站。列表、描红滚动和「全部下载」仍在弹窗里。
 
-清单里建议的快捷键是 `Ctrl+Shift+Y`（macOS 为 `Command+Shift+Y`）。如果按下没有反应，到 `chrome://extensions/shortcuts` 或 `edge://extensions/shortcuts` 里确认已经绑定。
+清单里建议的快捷键是 `Ctrl+Shift+Y`（macOS 为 `Command+Shift+Y`）。如果按下没有反应，到 `chrome://extensions/shortcuts` 里确认已经绑定。
 
 ## 权限
 
@@ -49,7 +49,7 @@
 | --- | --- |
 | 所有网站（内容脚本） | 不打开弹窗也能在表格上显示图标，并跟上后来出现的表格 |
 | `contextMenus` | 在表格上右键时显示「下载表格为 Excel」 |
-| `storage` | 记住悬停开关、按网站暂停，以及上次使用的格式 |
+| `storage` | 记住悬停开关、按网站暂停、上次使用的格式，以及格式开关和顺序 |
 | `scripting`、`activeTab` | 弹窗里列出当前页表格并滚动到对应位置 |
 
 扩展不会发起网络请求，也不会把表格内容发到别处。安装时浏览器会提示它可以读取所访问网站的数据，因为图标要出现在这些页面上。
@@ -60,16 +60,9 @@
 2. 打开右上角「开发者模式」
 3. 点「加载已解压的扩展程序」
 4. 选中本仓库根目录（里面要有 `manifest.json`）
-5. 把表采固定到工具栏，打开任意网页后点击图标
+5. 把表格助手固定到工具栏，打开任意网页后点击图标
 
-## 在 Edge 里加载
-
-1. 打开 `edge://extensions`
-2. 打开左下角「开发人员模式」
-3. 点「加载解压缩的扩展」
-4. 选择同一个目录
-
-Edge 与 Chrome 使用同一套 Manifest V3 文件，不需要单独构建。
+Edge 没有单独的商店页。可以打开 `edge://extensions`，用「加载解压缩的扩展」选择同一个目录，或等 Chrome 商店通过后从那里安装。
 
 ## 试用测试页
 
@@ -93,28 +86,32 @@ python3 -m http.server 8765 -d test
 npm run pack
 ```
 
-产物是 `dist/biaocai.zip`，里面有 `manifest.json`、`popup/`、`src/`、`lib/`、`icons/`。
-
-也可以手动打包：
-
-```bash
-zip -r biaocai.zip manifest.json popup src lib icons
-```
+产物是 `dist/table-extractor.zip`，以及带版本号的 `dist/table-extractor-<version>.zip`。里面有 `manifest.json`、`popup/`、`options/`、`src/`、`lib/`、`icons/`、`fonts/`。打包用 Python 标准库，不依赖系统里的 `zip` 命令。
 
 ### Chrome Web Store
 
 1. 打开 [Chrome 开发者信息中心](https://chrome.google.com/webstore/devconsole)
 2. 如未注册，按页面提示支付一次性开发者注册费
-3. 新建项目并上传 `dist/biaocai.zip`
+3. 新建项目并上传 `dist/table-extractor.zip`
 4. 商店资料里写明：扩展不收集、不上传用户数据；表格只在本机处理
+5. 隐私政策地址用 <https://table.calvino.top/privacy>
+
+商店页面还在审核：<https://chromewebstore.google.com/detail/aianfhelnibnmgpdjdimhdjgiiedcgbm>。
 
 Manifest V3 不允许远程代码。Excel 库已经放在 `lib/xlsx.mini.min.js`，请不要改成从 CDN 引入。
 
-### Edge 加载项
+## 发布 GitHub Release
 
-1. 打开 [Microsoft 合作伙伴中心的 Edge 加载项](https://partner.microsoft.com/dashboard/microsoftedge/overview)
-2. 创建新扩展，上传同一个 zip
-3. 隐私声明同样写「不收集用户数据」
+不要手打 zip 再上传。推送形如 `v1.4.0` 的标签后，`.github/workflows/release.yml` 会打包、核对 `manifest.json` 的版本与标签一致，并创建 Release。也可以在 Actions 里对已有标签手动运行这个 workflow。
+
+```bash
+git checkout main
+git pull
+git tag v1.4.0
+git push origin v1.4.0
+```
+
+Release 里会有两个文件：`table-extractor.zip`（固定文件名，网站下载按钮指向 `https://github.com/zcpua/table-extractor/releases/latest/download/table-extractor.zip`）和 `table-extractor-1.4.0.zip`。标签里的版本必须和 manifest 一致，否则 workflow 会失败，不会发 Release。
 
 ## 本地检查
 
@@ -146,7 +143,7 @@ npm run icons    # 绘制工具栏图标
 
 ## 产品网站
 
-`site/` 是 Cloudflare Worker 静态站点，名称 `table-extractor`。
+`site/` 是 Cloudflare Worker 静态站点，域名 <https://table.calvino.top/>。未知路径会返回 `site/public/404.html`（`wrangler.jsonc` 里的 `not_found_handling` 是 `404-page`）。
 
 ```bash
 npm install --prefix site
@@ -159,6 +156,7 @@ npm run deploy    # wrangler deploy，需要你自己的 Cloudflare 登录
 ```
 manifest.json
 popup/          弹窗
+options/        格式开关和顺序
 src/            识别、悬停菜单、右键下载
 lib/            随包的 SheetJS 社区版与许可证
 icons/
@@ -173,7 +171,7 @@ test/           测试页与自动化测试
 
 ## English
 
-表采 (Table Extractor) is a Manifest V3 extension for Chrome and Edge. Hover a table on the page you are viewing, then copy or download it. There is no redirect, no ad, and no analytics. Every format is generated in the browser.
+表格助手 (Table Extractor) is a Manifest V3 extension for Chrome. Hover a table on the page you are viewing, then copy or download it. There is no redirect, no ad, and no analytics. Every format is generated in the browser. Edge has no separate listing; load the same unpacked folder from `edge://extensions`.
 
 Repository: <https://github.com/zcpua/table-extractor>.
 
@@ -181,8 +179,10 @@ Repository: <https://github.com/zcpua/table-extractor>.
 
 1. Clone this repository.
 2. Chrome: open `chrome://extensions`, turn on Developer mode, choose “Load unpacked”, and select the folder that contains `manifest.json`.
-3. Edge: open `edge://extensions`, turn on developer mode, and load the same folder.
+3. Or download `table-extractor.zip` from the latest GitHub Release, unzip it, and load that folder.
 4. Pin the icon. Open any normal web page. The hover icon appears on its own.
+
+The options page chooses which of the 13 formats appear in the hover menu and popup, and in what order. At least one format stays enabled. Quick copy falls back to the first enabled format when its remembered format is turned off.
 
 A local test page is in `test/`. From the repo root:
 
@@ -213,7 +213,7 @@ npm run deploy
 npm run pack
 ```
 
-`npm run deploy` runs `wrangler deploy` for the Worker named `table-extractor`. You need your own Cloudflare login. `store/` has listing copy, permission justifications, and images for the Chrome Web Store and Edge Add-ons.
+`npm run deploy` runs `wrangler deploy` for the Worker named `table-extractor`. The public site is <https://table.calvino.top/>. You need your own Cloudflare login. `store/` has the Chrome Web Store listing copy. Pushing a `v*` tag publishes the extension zip on GitHub Releases.
 
 ### License
 

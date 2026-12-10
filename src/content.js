@@ -4,7 +4,7 @@
   if (globalThis.__tablePicker) return;
   var TE = globalThis.TableExtract;
   if (!TE) {
-    console.error('[表采] 提取模块未加载');
+    console.error('[表格助手] 提取模块未加载');
     return;
   }
 
@@ -14,6 +14,7 @@
     hoverEnabled: true,
     disabledHosts: {},
     lastFormat: 'tsv',
+    formatPrefs: TE.defaultFormatPrefs(),
     activeIndex: -1,
     contextEl: null,
     contextReported: null,
@@ -257,7 +258,7 @@
       toast(copied ? '已复制' : '复制失败');
       refreshQuickLabel();
     } catch (err) {
-      console.error('[表采]', err);
+      console.error('[表格助手]', err);
       toast('复制失败');
     }
   }
@@ -283,7 +284,7 @@
       toast('已开始下载');
       refreshQuickLabel();
     } catch (err) {
-      console.error('[表采]', err);
+      console.error('[表格助手]', err);
       toast('下载失败');
     }
   }
@@ -291,7 +292,7 @@
   function refreshQuickLabel() {
     var button = state.root && state.root.getElementById('__tp-quick');
     if (!button) return;
-    var format = TE.formatById(state.lastFormat || 'tsv');
+    var format = TE.resolveQuickFormat(state.lastFormat, state.formatPrefs);
     button.textContent = '一键复制 ' + format.label;
   }
 
@@ -357,10 +358,10 @@
     quick.addEventListener('click', function (event) {
       event.preventDefault();
       event.stopPropagation();
-      copyFormat(state.lastFormat || 'tsv');
+      copyFormat(TE.resolveQuickFormat(state.lastFormat, state.formatPrefs).id);
     });
     menu.appendChild(quick);
-    TE.FORMATS.forEach(function (format) {
+    TE.visibleFormats(state.formatPrefs).forEach(function (format) {
       var row = document.createElement('div');
       row.className = 'row';
       var name = document.createElement('button');
@@ -528,7 +529,7 @@
         return Object.assign({ localId: entry.localId }, entry.model);
       });
     } catch (err) {
-      console.error('[表采]', err);
+      console.error('[表格助手]', err);
       return [];
     }
   }
@@ -642,6 +643,10 @@
       if (changes.hoverEnabled) state.hoverEnabled = changes.hoverEnabled.newValue !== false;
       if (changes.hoverDisabledHosts) state.disabledHosts = changes.hoverDisabledHosts.newValue || {};
       if (changes.lastFormat && changes.lastFormat.newValue) state.lastFormat = changes.lastFormat.newValue;
+      if (changes.formatPrefs) {
+        state.formatPrefs = TE.normalizeFormatPrefs(changes.formatPrefs.newValue);
+        if (state.menuOpen) openMenu();
+      }
       if (!hoverActive()) hideAll();
       refreshQuickLabel();
     });
@@ -661,10 +666,11 @@
   watch();
   scan();
   try {
-    chrome.storage.local.get({ hoverEnabled: true, hoverDisabledHosts: {}, lastFormat: 'tsv' }, function (data) {
+    chrome.storage.local.get({ hoverEnabled: true, hoverDisabledHosts: {}, lastFormat: 'tsv', formatPrefs: null }, function (data) {
       state.hoverEnabled = !data || data.hoverEnabled !== false;
       state.disabledHosts = (data && data.hoverDisabledHosts) || {};
       state.lastFormat = (data && data.lastFormat) || 'tsv';
+      state.formatPrefs = TE.normalizeFormatPrefs(data && data.formatPrefs);
       scan();
     });
   } catch (err) {
