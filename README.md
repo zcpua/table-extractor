@@ -2,11 +2,9 @@
 
 [English](#english)
 
-表格助手（Table Extractor）是一个 Manifest V3 浏览器扩展，面向 **Chrome**。鼠标停在网页表格上会出现一个小图标，点开就能在本机复制或下载。不跳转到别的网站，没有广告，也没有统计。所有格式都在浏览器里生成。Edge 没有单独的商店页，可以按同样的步骤手动加载这个目录。
+表格助手（Table Extractor）是一个 Manifest V3 浏览器扩展，面向 **Chrome**。鼠标停在网页表格上会出现一个小图标，点开就能在本机复制或下载。不跳转到别的网站，没有广告，也没有统计。所有格式都在浏览器里生成。
 
-源码：<https://github.com/zcpua/table-extractor>。产品站：<https://table.calvino.top/>。商店材料在 `store/`。
-
-<a id="install"></a>
+v1.4.0 已上架 [Chrome 网上应用店](https://chromewebstore.google.com/detail/%E8%A1%A8%E6%A0%BC%E5%8A%A9%E6%89%8B-table-extractor/aianfhelnibnmgpdjdimhdjgiiedcgbm)，也已发布在 [GitHub Releases](https://github.com/zcpua/table-extractor/releases)。源码：<https://github.com/zcpua/table-extractor>。产品站：<https://table.calvino.top/>。商店材料在 `store/`。
 
 ## 能识别什么
 
@@ -54,15 +52,27 @@
 
 扩展不会发起网络请求，也不会把表格内容发到别处。安装时浏览器会提示它可以读取所访问网站的数据，因为图标要出现在这些页面上。
 
-## 在 Chrome 里加载未打包扩展
+<a id="install"></a>
+
+## 安装
+
+### Chrome 网上应用店
+
+在 Chrome 里打开商店页面，点「添加至 Chrome」：
+
+<https://chromewebstore.google.com/detail/%E8%A1%A8%E6%A0%BC%E5%8A%A9%E6%89%8B-table-extractor/aianfhelnibnmgpdjdimhdjgiiedcgbm>
+
+安装后把表格助手固定到工具栏。打开任意普通网页，鼠标停在表格上就会出现小图标。
+
+### 手动加载
+
+开发时可以直接加载本仓库。也可以从 [最新 Release](https://github.com/zcpua/table-extractor/releases/latest) 下载 `table-extractor.zip`，解压后再加载。
 
 1. 用 Chrome 打开 `chrome://extensions`
 2. 打开右上角「开发者模式」
 3. 点「加载已解压的扩展程序」
-4. 选中本仓库根目录（里面要有 `manifest.json`）
+4. 选中含有 `manifest.json` 的目录（仓库根目录，或解压后的文件夹）
 5. 把表格助手固定到工具栏，打开任意网页后点击图标
-
-Edge 没有单独的商店页。可以打开 `edge://extensions`，用「加载解压缩的扩展」选择同一个目录，或等 Chrome 商店通过后从那里安装。
 
 ## 试用测试页
 
@@ -90,13 +100,15 @@ npm run pack
 
 ### Chrome Web Store
 
+商店页面已上架：<https://chromewebstore.google.com/detail/%E8%A1%A8%E6%A0%BC%E5%8A%A9%E6%89%8B-table-extractor/aianfhelnibnmgpdjdimhdjgiiedcgbm>。
+
+更新已上架的版本时：
+
 1. 打开 [Chrome 开发者信息中心](https://chrome.google.com/webstore/devconsole)
 2. 如未注册，按页面提示支付一次性开发者注册费
-3. 新建项目并上传 `dist/table-extractor.zip`
-4. 商店资料里写明：扩展不收集、不上传用户数据；表格只在本机处理
+3. 在已有条目里上传新的 `dist/table-extractor.zip`
+4. 商店资料里写明：扩展不收集、不上传用户数据；表格只在本机处理。中文详细说明用 `store/listing.md`，不要把全部格式名称写成一行
 5. 隐私政策地址用 <https://table.calvino.top/privacy>
-
-商店页面还在审核：<https://chromewebstore.google.com/detail/aianfhelnibnmgpdjdimhdjgiiedcgbm>。
 
 Manifest V3 不允许远程代码。Excel 库已经放在 `lib/xlsx.mini.min.js`，请不要改成从 CDN 引入。
 
@@ -171,15 +183,21 @@ test/           测试页与自动化测试
 
 ## English
 
-表格助手 (Table Extractor) is a Manifest V3 extension for Chrome. Hover a table on the page you are viewing, then copy or download it. There is no redirect, no ad, and no analytics. Every format is generated in the browser. Edge has no separate listing; load the same unpacked folder from `edge://extensions`.
+表格助手 (Table Extractor) is a Manifest V3 extension for Chrome. Hover a table on the page you are viewing, then copy or download it. There is no redirect, no ad, and no analytics. Every format is generated in the browser.
 
-Repository: <https://github.com/zcpua/table-extractor>.
+Repository: <https://github.com/zcpua/table-extractor>. v1.4.0 is on the [Chrome Web Store](https://chromewebstore.google.com/detail/%E8%A1%A8%E6%A0%BC%E5%8A%A9%E6%89%8B-table-extractor/aianfhelnibnmgpdjdimhdjgiiedcgbm) and on [GitHub Releases](https://github.com/zcpua/table-extractor/releases).
 
-### Install from GitHub
+### Install
 
-1. Clone this repository.
-2. Chrome: open `chrome://extensions`, turn on Developer mode, choose “Load unpacked”, and select the folder that contains `manifest.json`.
-3. Or download `table-extractor.zip` from the latest GitHub Release, unzip it, and load that folder.
+**Chrome Web Store.** Open the listing and click “Add to Chrome”:
+
+<https://chromewebstore.google.com/detail/%E8%A1%A8%E6%A0%BC%E5%8A%A9%E6%89%8B-table-extractor/aianfhelnibnmgpdjdimhdjgiiedcgbm>
+
+**Load unpacked.** Clone this repository, or download `table-extractor.zip` from the latest GitHub Release and unzip it. Then:
+
+1. Open `chrome://extensions`.
+2. Turn on Developer mode.
+3. Choose “Load unpacked” and select the folder that contains `manifest.json`.
 4. Pin the icon. Open any normal web page. The hover icon appears on its own.
 
 The options page chooses which of the 13 formats appear in the hover menu and popup, and in what order. At least one format stays enabled. Quick copy falls back to the first enabled format when its remembered format is turned off.
@@ -213,7 +231,7 @@ npm run deploy
 npm run pack
 ```
 
-`npm run deploy` runs `wrangler deploy` for the Worker named `table-extractor`. The public site is <https://table.calvino.top/>. You need your own Cloudflare login. `store/` has the Chrome Web Store listing copy. Pushing a `v*` tag publishes the extension zip on GitHub Releases.
+`npm run deploy` runs `wrangler deploy` for the Worker named `table-extractor`. The public site is <https://table.calvino.top/>. You need your own Cloudflare login. `store/` has the Chrome Web Store listing copy. The live listing is <https://chromewebstore.google.com/detail/%E8%A1%A8%E6%A0%BC%E5%8A%A9%E6%89%8B-table-extractor/aianfhelnibnmgpdjdimhdjgiiedcgbm>. Pushing a `v*` tag publishes the extension zip on GitHub Releases.
 
 ### License
 
