@@ -269,4 +269,86 @@ assert.equal(TableExtract.resolveQuickFormat('missing', null).id, 'xlsx');
 assert.ok(TableExtract.ICONS.copy.includes('<svg'));
 assert.ok(TableExtract.ICONS.download.includes('<svg'));
 
+const optionsDom = new JSDOM(
+  '<!DOCTYPE html><html><body>' +
+    '<p id="count"></p><ol id="list"></ol><p id="status"></p><button id="reset" type="button"></button>' +
+  '</body></html>',
+  { runScripts: 'dangerously', url: 'http://127.0.0.1/options/options.html' }
+);
+const optionsStore = {};
+optionsDom.window.TableExtract = TableExtract;
+optionsDom.window.chrome = {
+  storage: {
+    local: {
+      get(defaults, cb) {
+        const result = {
+          formatPrefs: Object.prototype.hasOwnProperty.call(optionsStore, 'formatPrefs')
+            ? optionsStore.formatPrefs
+            : defaults.formatPrefs
+        };
+        cb(result);
+      },
+      set(items) {
+        Object.assign(optionsStore, items);
+        return Promise.resolve();
+      }
+    }
+  }
+};
+const optionsScript = optionsDom.window.document.createElement('script');
+optionsScript.textContent = fs.readFileSync(path.join(root, 'options/options.js'), 'utf8');
+optionsDom.window.document.body.appendChild(optionsScript);
+const optionsDoc = optionsDom.window.document;
+const optionsList = optionsDoc.getElementById('list');
+assert.equal(optionsList.children.length, TableExtract.FORMATS.length);
+const optionButtons = [...optionsList.querySelectorAll('button')];
+assert.ok(optionButtons.length > 0);
+assert.ok(optionButtons.every((button) => button.querySelector('svg') && button.textContent.trim() === ''));
+assert.ok(!optionsList.textContent.includes('拖'));
+assert.ok(![...optionsList.querySelectorAll('button')].some((button) => button.textContent.includes('上') || button.textContent.includes('下')));
+const excelRow = optionsList.querySelector('li[data-id="xlsx"]');
+assert.equal(excelRow.querySelector('.name').textContent, 'Excel');
+assert.equal(excelRow.querySelector('.handle').getAttribute('aria-label'), '拖动 Excel');
+assert.equal(excelRow.querySelector('.handle').title, '拖动排序');
+assert.equal(excelRow.querySelector('[data-move="up"]').getAttribute('aria-label'), '上移 Excel');
+assert.equal(excelRow.querySelector('[data-move="up"]').title, '上移');
+assert.equal(excelRow.querySelector('[data-move="down"]').title, '下移');
+assert.equal(excelRow.querySelector('[data-move="up"]').disabled, true);
+assert.equal(optionsList.lastElementChild.querySelector('[data-move="down"]').disabled, true);
+assert.equal(optionsDoc.getElementById('count').textContent, '全部显示');
+
+excelRow.querySelector('[data-move="down"]').click();
+assert.equal(optionsList.children[0].dataset.id, 'md');
+assert.equal(optionsList.children[1].dataset.id, 'xlsx');
+assert.equal(optionsDoc.getElementById('status').textContent, '已保存。');
+assert.equal(optionsStore.formatPrefs[0].id, 'md');
+
+const markdownBox = optionsList.querySelector('li[data-id="md"] input');
+markdownBox.checked = false;
+markdownBox.dispatchEvent(new optionsDom.window.Event('change', { bubbles: true }));
+assert.equal(optionsList.querySelector('li[data-id="md"]').classList.contains('off'), true);
+assert.equal(optionsDoc.getElementById('count').textContent, '已显示 12 / 13');
+assert.equal(optionsStore.formatPrefs.find((item) => item.id === 'md').enabled, false);
+
+TableExtract.FORMATS.forEach((format) => {
+  if (format.id === 'xlsx') return;
+  const box = optionsList.querySelector('li[data-id="' + format.id + '"] input');
+  if (!box.checked) return;
+  box.checked = false;
+  box.dispatchEvent(new optionsDom.window.Event('change', { bubbles: true }));
+});
+const lastBox = optionsList.querySelector('li[data-id="xlsx"] input');
+lastBox.checked = false;
+lastBox.dispatchEvent(new optionsDom.window.Event('change', { bubbles: true }));
+assert.equal(optionsDoc.getElementById('status').textContent, '至少保留一种格式。');
+assert.equal(optionsList.querySelector('li[data-id="xlsx"] input').checked, true);
+assert.equal(optionsStore.formatPrefs.find((item) => item.id === 'xlsx').enabled, true);
+
+optionsDoc.getElementById('reset').click();
+assert.equal(optionsDoc.getElementById('status').textContent, '已恢复默认顺序。');
+assert.deepEqual(optionsStore.formatPrefs.map((item) => item.id), TableExtract.FORMATS.map((format) => format.id));
+assert.ok(optionsStore.formatPrefs.every((item) => item.enabled));
+assert.equal(optionsList.children[0].dataset.id, 'xlsx');
+assert.equal(optionsDoc.getElementById('count').textContent, '全部显示');
+
 console.log('unit ok', captions.length, 'tables;', book.SheetNames.length, 'sheets');
