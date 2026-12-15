@@ -10,7 +10,11 @@
 
 `https://table.calvino.top/privacy`
 
-Chrome 商店还在审核。网站上的下载按钮指向 GitHub Release 的 `table-extractor.zip`。商店链接只写在 `site/public/config.js`。没有 Edge 商店页。
+Chrome 网上应用店已上架（v1.4.0）：
+
+`https://chromewebstore.google.com/detail/%E8%A1%A8%E6%A0%BC%E5%8A%A9%E6%89%8B-table-extractor/aianfhelnibnmgpdjdimhdjgiiedcgbm`
+
+网站上的下载按钮仍指向 GitHub Release 的 `table-extractor.zip`。商店链接写在 `site/public/config.js`。详细说明里不要把全部格式名称排成一行，否则会被判成关键词堆砌（Yellow Argon）。
 
 ## zh-CN
 
@@ -24,7 +28,7 @@ Chrome 商店还在审核。网站上的下载按钮指向 GitHub Release 的 `t
 
 鼠标停在表格上会出现一个小图标。点开菜单后，点格式名称或剪贴板图标就会复制，并提示「已复制」；向下的箭头则把同一格式存成文件。最上方的「一键复制」重复上次用过的格式，默认是适合贴进 Excel、Google 表格和 WPS 的 TSV。
 
-格式顺序：Excel、Markdown、TSV、CSV、JSON、HTML、SQL INSERT、LaTeX、Python 列表、pandas、YAML、ASCII 表格、R data.frame。点 Excel 的复制会得到可以贴进表格软件的 HTML 表；点下载会得到 .xlsx 文件。CSV 使用带 BOM 的 UTF-8，方便 Excel 打开中文。
+支持复制或下载为表格软件、文本和数据分析常用的多种格式，并且可以在设置里选择显示哪些格式、调整它们的顺序。复制为 Excel 时得到的是可以直接贴进表格软件的表格；下载为 Excel 时得到的是 .xlsx 文件。CSV 文件使用带 BOM 的 UTF-8 编码，用 Excel 打开中文不会乱码。
 
 在表格里右键，可以选择「下载表格为 Excel」，只下载光标下的那一张表。
 
@@ -44,7 +48,7 @@ Hover a web table and copy or download it on your device. Excel, Markdown, and 1
 
 Hover a table and a small icon appears. Open it, then click the format name or the clipboard icon to copy, with a “已复制” confirmation. The down-arrow saves that same format as a file. “一键复制” at the top repeats the last format you used. It starts as TSV, which pastes into Excel, Google Sheets, and WPS.
 
-Order: Excel, Markdown, TSV, CSV, JSON, HTML, SQL INSERT, LaTeX, Python list, pandas, YAML, ASCII table, R data.frame. Excel’s copy action produces an HTML table spreadsheet apps can paste. Excel’s download action produces a .xlsx file. CSV is UTF-8 with a BOM so Chinese opens correctly in Excel.
+Copy or download into the formats commonly used by spreadsheet software, plain text, and data analysis, and choose which formats to show and in what order from settings. Copying as Excel produces a table you can paste straight into a spreadsheet. Downloading as Excel produces a .xlsx file. CSV files use UTF-8 with a BOM, so Chinese does not turn into garbled text in Excel.
 
 Right-click inside a table and choose “下载表格为 Excel” to download that table only.
 
